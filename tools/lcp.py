@@ -28,3 +28,7 @@ def inject(v,poker=None):
     if poker:
         import sys;sys.path.insert(0,R+'bridge');from poker import patches
         for a,x in patches(poker): v.poke(a,x)
+# activities each action goes through (tests)
+DOES={'fireplace':(7,),'play_record':(9,0x76),'tidy_up':(0x13,),'use_computer':(0x14,),'play_piano':(0x15,0x4f),'write_letter':(0x16,),'brush_teeth':(0x1c,0x6f,0x70,0x71),'drink_water':(0x1d,),'feed_dog':(0x22,),
+ 'watch_tv':(5,),'eat':(0x4a,0x20,0x2b,0x3c),'sit_by_the_fire':(6,),'read':(0x18,),'exercise':(0x1b,),'phone_someone':(0x19,),'shower':(3,0x66),'use_toilet':(4,0x50,0x51,0x52),'go_out':(0x0e,0x60,0x61),'check_filing_cabinet':(0x17,),
+ 'check_wardrobe':(0x0d,0x5c),'change_clothes':(0x6b,0x5d,0x5e,0x5f,0x68,0x56),'play_poker':(0x7e,)}

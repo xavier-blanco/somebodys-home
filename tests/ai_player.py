@@ -10,9 +10,6 @@ seed,seconds=int(sys.argv[1]),float(sys.argv[2]);rnd=random.Random(seed);T=tempf
 symbols=lambda n:{l.split()[0]:int(l.split('$')[1],16) for l in open(R+f'compiled/{n}.sym') if '= $' in l}
 A=symbols('ai');P=free_port();LOG=D+'.txt';open(LOG,'w').close()
 def start_bridge(): return subprocess.Popen([sys.executable,'-u',R+'bridge/bridge.py','--brain','echo','--port',str(P),'--save',T,'--news','none','--initiative','0.4'],stdout=open(LOG,'a'),stderr=subprocess.STDOUT,env={**os.environ,'ECHO_DELAY':str(rnd.choice([.05,.3,1.5])),'VISIT_SECONDS':'15'})
-DOES={'fireplace':(7,),'play_record':(9,0x76),'tidy_up':(0x13,),'use_computer':(0x14,),'play_piano':(0x15,0x4f),'write_letter':(0x16,),'brush_teeth':(0x1c,0x6f,0x70,0x71),'drink_water':(0x1d,),'feed_dog':(0x22,),
- 'watch_tv':(5,),'eat':(0x4a,0x20,0x2b,0x3c),'sit_by_the_fire':(6,),'read':(0x18,),'exercise':(0x1b,),'phone_someone':(0x19,),'shower':(3,0x66),'use_toilet':(4,0x50,0x51,0x52),'go_out':(0x0e,0x60,0x61),'check_filing_cabinet':(0x17,),
- 'check_wardrobe':(0x0d,0x5c),'change_clothes':(0x6b,0x5d,0x5e,0x5f,0x68,0x56),'play_poker':(0x7e,)}
 CHAT=['hello','how are you today?','what do you think of modern computers?','1 2 3 testing','a','i had a really long day at work and then the train was late, so tell me something nice please','supercalifragilisticexpialidocioussupercalifragilistic',
  'you are handsome','can i come in?','bye','leave','!!!','? what','  spaces   everywhere  ','why? because: yes/no; (maybe) "quoted" 100%','x'*150]
 problems=collections.Counter();step='start';history=collections.deque(maxlen=14)
