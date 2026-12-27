@@ -1,0 +1,16 @@
+end1		= $5bfc
+topair		= $7f84
+digit		= $cfb1
+end		= $0222
+light		= $7f78
+accepts		= $7fa5
+inline		= $4572
+end2		= $7ffc
+countdown	= $7f87
+paint		= $7fb1
+length		= $cfa5
+limit		= 120
+putc		= $0adb
+pair		= $5bef
+seen		= $c00c
+link		= $335

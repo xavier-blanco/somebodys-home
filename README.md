@@ -1,0 +1,46 @@
+# Somebody's Home
+
+**An unofficial AI mod for *Little Computer People* (Commodore 64, 1985).** The person living in your computer finally talks back, through the AI you already have. No API keys, no sign-up.
+
+They answer in whatever language you type, remember what you tell them, get hungry, write letters, keep a diary, gossip about you on the phone and may bluff at poker.
+
+**The game is not included.** The mod patches a copy of your own disk; the original is never changed.
+
+> **Early release.** Tested on one Mac, with the VICE emulator and Claude Code. Windows, Linux, the other AIs and real C64 hardware are supported in the code but have not been tried for real. Reports are welcome.
+
+## What you need
+- **Your game disk** as a `.d64` file: the American Activision edition.
+- **An installed AI**: Claude Code, Codex, Gemini CLI, Ollama or LM Studio. Chat websites won't work.
+- **Somewhere to play**: this computer, with the free [VICE](https://vice-emu.sourceforge.io) emulator, or a C64 Ultimate, Ultimate 64 or C64 with an Ultimate II+ (these don't need VICE).
+- **Python 3.9 or later** ([download](https://www.python.org/downloads/)).
+
+## Getting started
+[Download the project](https://github.com/xavier-blanco/somebodys-home/archive/refs/heads/main.zip) to a permanent folder and open **"Somebody's Home"** (`.command` on Mac, `.bat` on Windows; on Linux, `python3 app/app.py`).
+A page opens in your browser, in English or Spanish, and guides you through three steps. *Settings* can put an icon on your desktop.
+
+On a Mac you may see a warning the first time: System Settings → Privacy & Security → "Open Anyway". On Windows: "More info" → "Run anyway".
+
+Or tell Claude Code or Codex: `install this for me: https://github.com/xavier-blanco/somebodys-home`
+
+## Playing
+Press **Play**. When it says "You can talk now", type a sentence and press RETURN. What to say and how to look after your little person: **[GUIDE.md](GUIDE.md)**.
+
+- **On the computer:** the first time takes about a minute, while they move in. To finish, close the game window.
+- **On a real C64:** the computer calls the C64 and must stay on. Loading takes about 2 minutes and moving in about 8.
+- "AI" in the sky means you're connected; without it, it's the 1985 game. A countdown appears there when you have 60 letters or fewer left.
+
+## Privacy
+The page is only visible from your computer. What you say goes to the AI you choose and nowhere else. The mod downloads public BBC headlines every three hours so your little person can comment on them; you can turn that off in *Settings*. Your house, memories and diary live in `save/`.
+
+## If something goes wrong
+- The page says what is happening, with the full message under "Details".
+- `python3 tools/install.py --status` shows what is there and what is missing.
+- `python3 bridge/ai.py --test claude` checks the AI on its own.
+
+## For developers
+How it works, the memory map and the tests: **[docs/engine.md](docs/engine.md)**.
+
+## Legal
+This is a fan project, not affiliated with, authorised or endorsed by Activision or the game's authors. *Little Computer People* and other names belong to their respective owners and are used only to say what the mod works with. No game disk, program or artwork is distributed here.
+
+The mod's own code is released under the [MIT License](LICENSE), © 2026 Xavier Blanco. The license does not cover the original game.

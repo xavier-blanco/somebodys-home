@@ -1,0 +1,10 @@
+last		= $33
+ctrl		= $31
+shift		= $0689
+best		= $32
+held		= $068a
+key		= $30
+poll		= $068b
+bits		= $0796
+keycode		= $0756
+columns		= $079e

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Somebody’s Home</title><link rel="icon" href="/icon.png">
+<style>
+:root{color-scheme:dark;--sky:#2c2173;--panel:#40318d;--light:#a59be6;--ink:#fff;--glow:#f4e27c;--red:#c4585b;--deep:#1d1552}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:27px}h3{font-size:20px}p{margin:.7em 0;max-width:62ch}
+a{color:var(--glow)}[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(5vw,16px)}header b{margin-right:auto;font-size:18px}
+nav{display:flex;flex-wrap:wrap;gap:4px}nav button{background:none;color:#d9d4fa;padding:0 14px;font-weight:500}nav button[aria-current=page]{background:var(--panel);color:#fff}
+button,.button{font:inherit;font-weight:650;min-height:44px;border:0;border-radius:8px;padding:9px 20px;background:var(--panel);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.primary{background:var(--glow);color:#241b5e}.big{font-size:21px;min-height:58px;padding:12px 40px}button:disabled{opacity:.55;cursor:default}
+button:hover:not(:disabled),.button:hover{filter:brightness(1.1)}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,select{font:inherit;min-height:46px;border-radius:8px;border:2px solid var(--light);background:var(--deep);color:#fff;padding:8px 12px;width:100%;max-width:380px}
+label{display:block;margin:14px 0 5px;font-weight:600}
+#home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,60px);align-items:center;padding:clamp(12px,3vw,40px) max(5vw,16px) 40px}
+#house{width:100%;height:auto;display:block}
+.sheet{padding:clamp(20px,4vw,48px) max(5vw,16px) 64px;max-width:900px;margin:auto}
+.notice{background:var(--deep);border-radius:10px;padding:14px 18px;margin:18px 0}.notice p:first-child{margin-top:0}.notice p:last-child{margin-bottom:0}.bad{background:#6d2438}
+.choices{display:grid;gap:10px;margin:20px 0;max-width:520px}.choice{display:block;width:100%;text-align:left;padding:14px 18px;border:2px solid transparent}.choice small{display:block;font-weight:400;font-size:15px;color:#d9d4fa}
+.choice[aria-pressed=true]{border-color:var(--glow)}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+ol.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 18px;font-size:15px;color:#d9d4fa}ol.steps li{flex:1;max-width:150px;border-top:5px solid var(--panel);padding-top:6px}ol.steps li.done{border-color:var(--light)}ol.steps li.here{border-color:var(--glow);color:#fff;font-weight:650}
+#drop{border:3px dashed var(--light);border-radius:12px;padding:26px 18px;text-align:center;margin:18px 0;max-width:520px}#drop.over{background:var(--panel)}
+ol.todo{padding-left:1.3em;max-width:62ch}ol.todo>li{margin:14px 0;padding-left:6px}ol.todo>li::marker{color:var(--glow);font-weight:700}dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:10px 0}dt{color:#d9d4fa}dd{margin:0;font-weight:650}
+article{background:#f3f1ff;color:#1d1552;border-radius:10px;padding:clamp(18px,3vw,32px);margin:22px 0}article time{color:#5a4fa0;font-size:15px}article p{font-size:18px}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 24px}.chip{font:inherit;font-size:15px;padding:7px 14px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;opacity:.75}.chip[aria-pressed=true]{background:var(--glow);color:#241b5e;border-color:var(--glow);opacity:1}
+.said{max-width:75%;width:fit-content;padding:9px 15px;border-radius:14px;margin:8px 0;background:var(--panel);overflow-wrap:anywhere}.said.me{margin-left:auto;background:var(--glow);color:#241b5e}
+details{margin-top:12px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:8px 0 0}
+.note{color:#d9d4fa;font-size:15px}
+.lamp,.fire,.wave{opacity:0;transition:opacity .6s}.awake .lamp,.awake .fire{opacity:1}.awake .night{opacity:0}.night{transition:opacity .6s}
+.waiting .night{animation:pulse 1.6s infinite alternate}@keyframes pulse{from{opacity:1}to{opacity:.45}}
+#drawing{position:sticky;top:20px;align-self:start}@media(max-width:760px){#home{grid-template-columns:minmax(0,1fr)}#drawing{order:2;position:static}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><b>Somebody’s Home</b><nav id="menu" hidden></nav></header>
+<main><section id="home"><div id="controls" aria-live="polite"></div><div id="drawing">
+<svg id="house" viewBox="0 0 560 470" role="img" aria-label="Somebody’s Home" shape-rendering="crispEdges">
+<g fill="#fff"><path d="M40 60h4v4h-4zM96 24h4v4h-4zM150 74h4v4h-4zM470 40h4v4h-4zM520 96h4v4h-4zM420 86h4v4h-4zM18 150h4v4h-4zM536 180h4v4h-4z"/></g><path d="M470 118h30v6h6v18h-6v6h-30v-6h-6v-18h6z" fill="#d9d4fa"/>
+<path d="M0 440h560v30H0z" fill="#1d1552"/><path d="M394 66h34v70h-34z" fill="#883932"/><path d="M388 58h46v12h-46z" fill="#c4585b"/>
+<path d="M280 40 70 170h420z" fill="#883932"/><path d="M280 62 118 164h324z" fill="#4c3aa3"/>
+<path d="M84 164h392v280H84z" fill="#883932"/><path d="M96 172h238v122H96z" fill="#6a5acd"/><path d="M346 172h118v122H346z" fill="#3f8f96"/><path d="M96 306h170v126H96z" fill="#4c8a52"/><path d="M278 306h186v126H278z" fill="#9a6a3a"/>
+<!-- attic: computer and telescope -->
+<path d="M222 132h84v6h-84zM230 138h6v26h-6zM292 138h6v26h-6z" fill="#c9a56b"/><path d="M244 100h40v30h-40z" fill="#d9d4fa"/><path d="M249 105h30v20h-30z" fill="#40318d"/><path class="lamp" d="M253 109h14v3h-14zM253 115h20v3h-20z" fill="#fff"/><path d="M340 164l10-34 5 2-8 32zM366 164l-12-34 5-2 13 36zM334 118l34 14-4 9-34-14z" fill="#d9d4fa"/>
+<!-- bedroom and piano -->
+<path d="M108 238h8v56h-8zM116 262h84v24h-84zM194 262h8v32h-8z" fill="#c9a56b"/><path d="M116 252h28v12h-28z" fill="#fff"/><path d="M144 256h54v18h-54z" fill="#c4585b"/><path d="M240 222h70v44h-70z" fill="#2a1d18"/><path d="M234 252h82v10h-82z" fill="#fff"/><path d="M242 252h4v6h-4zM252 252h4v6h-4zM268 252h4v6h-4zM278 252h4v6h-4zM288 252h4v6h-4zM304 252h4v6h-4z" fill="#2a1d18"/><path d="M240 266h6v28h-6zM304 266h6v28h-6z" fill="#2a1d18"/><path d="M136 190h36v30h-36z" fill="#fff"/><path d="M140 194h28v22h-28z" fill="#1d1552"/>
+<!-- bathroom -->
+<path d="M360 256h70v26h-70zM368 282h8v12h-8zM414 282h8v12h-8z" fill="#fff"/><path d="M432 200h6v58h-6zM416 200h20v6h-20zM412 206h12v6h-12z" fill="#d9d4fa"/>
+<!-- kitchen -->
+<path d="M108 344h38v88h-38z" fill="#fff"/><path d="M108 372h38v3h-38zM138 352h4v14h-4zM138 380h4v22h-4z" fill="#8d86b8"/><path d="M160 384h92v8h-92zM168 392h6v40h-6zM238 392h6v40h-6z" fill="#c9a56b"/><path d="M196 366h20v18h-20z" fill="#c4585b"/><path d="M200 358h12v8h-12z" fill="#fff"/>
+<!-- living room -->
+<path d="M392 356h64v76h-64z" fill="#c4585b"/><path d="M386 348h76v10h-76z" fill="#fff"/><path d="M404 378h40v54h-40z" fill="#1d1552"/><path class="fire" d="M412 432v-18h6v-14h6v8h6v-12h6v36z" fill="#f4a03c"/><path class="fire" d="M420 432v-10h6v-8h6v18z" fill="#f4e27c"/><path d="M288 398h60v26h-60zM288 372h14v30h-14zM340 388h14v36h-14z" fill="#6a5acd"/>
+<!-- dog -->
+<path d="M358 414h24v12h-24zM378 404h12v12h-12zM354 408h5v8h-5zM360 426h4v6h-4zM376 426h4v6h-4z" fill="#f4e27c"/><path d="M385 408h2v2h-2z" fill="#1d1552"/>
+<!-- the character -->
+<path d="M210 232h20v8h-20z" fill="#5fae66"/><path d="M212 240h16v14h-16z" fill="#f0b592"/><path d="M215 244h3v3h-3zM223 244h3v3h-3z" fill="#1d1552"/><path d="M208 254h24v20h-24z" fill="#fff"/><path d="M212 274h7v18h-7zM221 274h7v18h-7z" fill="#5fae66"/><path d="M210 290h9v4h-9zM221 290h9v4h-9z" fill="#fff"/><path d="M204 256h5v14h-5zM231 256h5v14h-5z" fill="#f0b592"/>
+<g class="night" fill="#120c3a" opacity=".62"><path d="M280 62 118 164h324zM96 172h238v122H96zM346 172h118v122H346zM96 306h170v126H96zM278 306h186v126H278z"/></g>
+</svg></div></section>
+<section id="sheet" class="sheet" hidden></section></main>
+<script>{
+const T={es:{
+ n_play:'Jugar',n_diary:'Diario',n_chat:'Conversación',n_settings:'Ajustes',
+ p1:'Tu IA',p2:'Tu juego',p3:'Dónde juegas',next:'Continuar',again:'Buscar otra vez',
+ h1:'Alguien va a mudarse a tu ordenador',h1p:'El personaje de Little Computer People te contestará con la IA que ya tienes. Elige cuál:',
+ searching:'Buscando tu IA…',testing:'Saludándola… Puede tardar unos segundos.',model:'Modelo',
+ noai:'No encuentro ninguna IA en este ordenador. Hace falta una de estas, instalada y con la sesión iniciada. Las páginas web de ChatGPT, Claude o Gemini no sirven.',
+ local:'gratis, funciona en tu ordenador',account:'con tu cuenta',
+ h2:'Ahora, tu copia del juego',h2p:'Necesito tu disco de Little Computer People, en un archivo .d64. Trabajo con una copia: el tuyo no se toca.',drop:'Arrastra aquí el archivo, o',choose:'Elegir archivo',preparing_disk:'Preparando el disco…',
+ h3:'¿Dónde quieres jugar?',here:'En este ordenador',herep:'Se abre en una ventana, con un emulador',c64:'En un Commodore 64 de verdad',c64p:'C64 Ultimate, Ultimate 64 o un C64 con cartucho Ultimate II+',
+ novice:'Falta VICE, el emulador gratuito de Commodore 64. Instálalo y vuelve aquí.',novice_mac:'En Mac, copia su carpeta en Aplicaciones.',novice_windows:'En Windows, descomprímelo en tu carpeta de usuario.',novice_linux:'En Linux, instala el paquete «vice» y sus ROM.',getvice:'Descargar VICE',havevice:'Ya lo tengo',
+ k_t:'Prepara tu Commodore 64',k_p:'Solo hay que hacerlo una vez. El ordenador y el C64 tienen que estar en la misma red.',k1:'Descarga el disco y cópialo en una memoria USB.',k1b:'Descargar el disco',k1c:'Al cargarlo, permite que se pueda escribir en él: ahí se guarda la vida del personaje.',
+ k2:'En el menú del C64, busca los ajustes del módem y deja estos valores:',k3:'Escribe la dirección IP que sale en el menú del C64:',done:'Listo',
+ icon:'Poner un icono en el escritorio',icon_ok:'Hecho. La próxima vez, abre «Somebody’s Home» desde el escritorio.',
+ house:'{n} está en casa',house0:'La casa está lista',housep:'Cuando quieras, entra a charlar.',empty:'Todavía no vive nadie. La primera vez tarda alrededor de un minuto, mientras se muda.',yourname:'¿Cómo te llamas?',play:'Jugar',
+ e_preparing:'Abriendo la casa…',e_preparingp:'Tarda unos segundos. El juego se abrirá solo.',e_moving:'Se está mudando…',e_movingp:'Es solo la primera vez: alrededor de un minuto.',
+ e_ready:'El juego está abierto',e_readyp:'Conectando con tu IA…',e_connected:'Ya podéis hablar',e_connectedp:'Haz clic en la ventana del juego, escribe una frase y pulsa RETURN. Para terminar, cierra esa ventana.',e_connectedc:'Escribe en el C64 una frase y pulsa RETURN. Deja este ordenador encendido mientras juegas.',
+ e_disconnected:'Se ha cortado la conexión',e_disconnectedp:'Vuelvo a intentarlo solo. Mientras, sigue el juego original.',
+ e_noanswer:'El C64 no contesta',e_noanswerp:'¿Está encendido, en la misma red y con el módem activado? Sigo llamando a {ip}.',e_loading:'El C64 contesta',e_loadingp:'Falta que cargue el juego. Tarda unos 2 minutos; la primera vez, unos 8 más por la mudanza. Cuando haya conexión saldrá «AI» en el cielo.',e_calling:'Llamando a tu C64…',e_callingp:'Carga el disco en el C64.',
+ e_diary:'Está escribiendo su diario…',e_diaryp:'Unos segundos y podrás leerlo.',e_error:'Algo ha fallado',e_errorp:'Vuelve a intentarlo. Si se repite, mira los detalles.',e_busy:'Ya hay una partida abierta',e_busyp:'Cierra la otra ventana del juego y vuelve a intentarlo.',
+ finish:'Terminar',tips:'Prueba con «hola, ¿quién eres?», «toca el piano» o «escríbeme una carta». Si se te escapa algo, escribe ? y lo repite.',
+ aibad:'Tu IA no contesta, así que no puede responderte. Comprueba que tienes conexión y la sesión iniciada.',details:'Detalles',read:'Leer su diario',
+ d_t:'Diario de {n}',d_0:'Aún no ha escrito nada. Lo hace al acabar cada partida.',c_t:'Lo que habéis hablado',c_0:'Aún no habéis hablado.',c_newest:'Lo más reciente primero',c_oldest:'Lo más antiguo primero',letter:'Carta',call:'Al teléfono',
+ s_t:'Ajustes',s_language:'Idioma',s_languagep:'En el juego contesta en el idioma en que le escribas.',s_news:'Noticias que comenta',s_bbc:'Titulares de la BBC',s_none:'Ninguna',s_rss:'Otro medio (dirección RSS)',save:'Guardar',saved:'Guardado. Se notará en la próxima partida.',s_ai:'Cambiar de IA',s_disk:'Cambiar el disco del juego',s_where:'Cambiar dónde juego',
+ f_ai:'Esa IA no ha contestado. Ábrela una vez por tu cuenta, comprueba que tienes la sesión iniciada y vuelve a probar.',f_size:'Ese archivo no es un disco .d64 de Commodore 64.',f_edition:'Este disco no es la edición compatible. Tiene que ser la americana de Activision en disco, por la cara del juego.',f_ip:'Esa dirección no parece correcta. Es algo como 192.168.1.64.',f_news:'La dirección tiene que empezar por https://',f_icon:'No he podido crear el icono.',f_missing:'Falta algún paso de la preparación.',f_other:'Algo ha fallado.',f_key:'Esta página es antigua. Abre otra vez el icono.',closed:'El programa se ha cerrado. Abre otra vez el icono para seguir.'},
+en:{
+ n_play:'Play',n_diary:'Diary',n_chat:'Conversation',n_settings:'Settings',
+ p1:'Your AI',p2:'Your game',p3:'Where you play',next:'Continue',again:'Look again',
+ h1:'Someone is moving into your computer',h1p:'The Little Computer People character will talk to you through the AI you already have. Pick one:',
+ searching:'Looking for your AI…',testing:'Saying hello… This can take a few seconds.',model:'Model',
+ noai:'I can’t find an AI on this computer. You need one of these, installed and signed in. The ChatGPT, Claude and Gemini websites won’t work.',
+ local:'free, runs on your computer',account:'with your account',
+ h2:'Now, your copy of the game',h2p:'I need your Little Computer People disk as a .d64 file. I work on a copy: yours is never changed.',drop:'Drop the file here, or',choose:'Choose file',preparing_disk:'Preparing the disk…',
+ h3:'Where do you want to play?',here:'On this computer',herep:'Opens in a window, using an emulator',c64:'On a real Commodore 64',c64p:'C64 Ultimate, Ultimate 64, or a C64 with an Ultimate II+ cartridge',
+ novice:'You need VICE, the free Commodore 64 emulator. Install it and come back here.',novice_mac:'On a Mac, copy its folder into Applications.',novice_windows:'On Windows, unzip it into your user folder.',novice_linux:'On Linux, install the “vice” package and its ROMs.',getvice:'Download VICE',havevice:'I have it now',
+ k_t:'Set up your Commodore 64',k_p:'You only do this once. The computer and the C64 must be on the same network.',k1:'Download the disk and copy it to a USB stick.',k1b:'Download the disk',k1c:'When you load it, allow writing to it: that’s where the character’s life is saved.',
+ k2:'In the C64 menu, find the modem settings and set these values:',k3:'Type the IP address shown in the C64 menu:',done:'Done',
+ icon:'Put an icon on the desktop',icon_ok:'Done. Next time, open “Somebody’s Home” from your desktop.',
+ house:'{n} is home',house0:'The house is ready',housep:'Drop in for a chat whenever you like.',empty:'Nobody lives here yet. The first time takes about a minute, while they move in.',yourname:'What’s your name?',play:'Play',
+ e_preparing:'Opening the house…',e_preparingp:'This takes a few seconds. The game will open by itself.',e_moving:'Moving in…',e_movingp:'Only the first time: about a minute.',
+ e_ready:'The game is open',e_readyp:'Connecting to your AI…',e_connected:'You can talk now',e_connectedp:'Click the game window, type a sentence and press RETURN. To finish, close that window.',e_connectedc:'Type a sentence on the C64 and press RETURN. Leave this computer on while you play.',
+ e_disconnected:'The connection dropped',e_disconnectedp:'I’ll keep trying. Meanwhile, the original game carries on.',
+ e_noanswer:'The C64 isn’t answering',e_noanswerp:'Is it on, on the same network, with the modem enabled? Still calling {ip}.',e_loading:'The C64 is answering',e_loadingp:'The game still has to load. That takes about 2 minutes, plus about 8 more the first time while they move in. “AI” appears in the sky once connected.',e_calling:'Calling your C64…',e_callingp:'Load the disk on the C64.',
+ e_diary:'Writing the diary…',e_diaryp:'You can read it in a few seconds.',e_error:'Something went wrong',e_errorp:'Try again. If it keeps happening, check the details.',e_busy:'A game is already open',e_busyp:'Close the other game window and try again.',
+ finish:'Finish',tips:'Try “hello, who are you?”, “play the piano” or “write me a letter”. If you miss something, type ? to hear it again.',
+ aibad:'Your AI isn’t answering, so the character can’t reply. Check your connection and that you’re signed in.',details:'Details',read:'Read the diary',
+ d_t:'{n}’s diary',d_0:'Nothing written yet. An entry is added after each game.',c_t:'What you’ve talked about',c_0:'You haven’t talked yet.',c_newest:'Newest first',c_oldest:'Oldest first',letter:'Letter',call:'On the phone',
+ s_t:'Settings',s_language:'Language',s_languagep:'In the game, you get answers in whatever language you type.',s_news:'News to comment on',s_bbc:'BBC headlines',s_none:'None',s_rss:'Another source (RSS address)',save:'Save',saved:'Saved. It takes effect in your next game.',s_ai:'Change AI',s_disk:'Change the game disk',s_where:'Change where I play',
+ f_ai:'That AI didn’t answer. Open it once yourself, check that you’re signed in, and try again.',f_size:'That file isn’t a Commodore 64 .d64 disk.',f_edition:'This disk isn’t the compatible edition. It must be the American Activision disk release, game side.',f_ip:'That address doesn’t look right. It’s something like 192.168.1.64.',f_news:'The address must start with https://',f_icon:'I couldn’t create the icon.',f_missing:'A setup step is missing.',f_other:'Something went wrong.',f_key:'This page is out of date. Open the icon again.',closed:'The program has closed. Open the icon again to continue.'}};
+const PROGRAMS=[['Claude Code','https://claude.com/claude-code','account'],['Codex (ChatGPT)','https://openai.com/codex/','account'],['Gemini CLI','https://github.com/google-gemini/gemini-cli','account'],['Ollama','https://ollama.com','local'],['LM Studio','https://lmstudio.ai','local']];
+const key=location.hash.slice(1),$=s=>document.querySelector(s),controls=$('#controls'),sheet=$('#sheet');
+let L=navigator.language.toLowerCase().startsWith('es')?'es':'en',S=null,view='play',step=0,signature='',mode='',lastStamp=0,suspended=false;
+const t=(k,v={})=>(T[L][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+// h('p',{cls:'x'},children...): everything goes in as text, never as HTML
+function h(tag,at={},...children){const e=document.createElement(tag);for(const[k,v]of Object.entries(at)){if(v==null||v===false)continue;if(k==='cls')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v===true?'':v)}e.append(...children.flat().filter(x=>x!=null&&x!==false));return e}
+async function api(k,data,raw){let r;try{r=await fetch('/api/'+k,{method:data===undefined?'GET':'POST',headers:{'X-Key':key},body:data===undefined?undefined:raw?data:JSON.stringify(data)})}catch{throw{error:'closed'}}
+ const j=await r.json();if(!r.ok)throw j;return j}
+const button=(txt,f,cls='primary')=>h('button',{type:'button',cls,onclick:f},txt);
+function fail(e,place){place.querySelector('.bad')?.remove();place.append(h('div',{cls:'notice bad',role:'alert'},h('p',{},e.error==='closed'?t('closed'):t('f_'+(T.es['f_'+e.error]?e.error:'other'))),e.detail?h('details',{},h('summary',{},t('details')),h('pre',{},e.detail)):null))}
+const steps=n=>h('ol',{cls:'steps'},[1,2,3].map(i=>h('li',{cls:i<n?'done':i===n?'here':'','aria-current':i===n?'step':null},t('p'+i))));
+function missing(){const a=S.settings;return!a.ai?1:!S.disk?2:!a.mode||(a.mode==='emulator'&&!S.vice)||(a.mode==='c64'&&!a.c64)?3:0}
+async function work(b,txt,f){const before=b.textContent;b.disabled=true;b.textContent=txt;try{await f()}catch(e){fail(e,controls)}finally{b.disabled=false;b.textContent=before}}
+async function advance(){S=await api('state');step=missing();mode='';signature='';paint()}
+
+async function step1(){controls.replaceChildren(steps(1),h('h1',{},t('h1')),h('p',{},t('searching')));let l;try{l=await api('ais')}catch(e){return fail(e,controls)}
+ if(step!==1)return;
+ if(!l.length)return controls.replaceChildren(steps(1),h('h1',{},t('h1')),h('p',{},t('noai')),h('ul',{},PROGRAMS.map(([n,u,q])=>h('li',{},h('a',{href:u,target:'_blank',rel:'noopener'},n),' – '+t(q)))),h('div',{cls:'row'},button(t('again'),step1)));
+ let chosen=l.find(x=>x.id===S.settings.ai)||l[0];const sel=h('select',{id:'model'}),box=h('div',{},h('label',{for:'model'},t('model')),sel);
+ const choices=l.map(x=>h('button',{type:'button',cls:'choice',onclick:()=>{chosen=x;mark()}},x.name.replace(' (local)',''),h('small',{},t(x.models.length?'local':'account'))));
+ const mark=()=>{choices.forEach((o,i)=>o.setAttribute('aria-pressed',l[i]===chosen));sel.replaceChildren(...chosen.models.map(m=>h('option',{},m)));box.hidden=!chosen.models.length};mark();
+ const b=button(t('next'),()=>work(b,t('testing'),async()=>{await api('ai',{ai:chosen.id,model:chosen.models.length?sel.value:''});await advance()}));
+ controls.replaceChildren(steps(1),h('h1',{},t('h1')),h('p',{},t('h1p')),h('div',{cls:'choices'},choices),box,h('div',{cls:'row'},b))}
+function step2(){const f=h('input',{type:'file',id:'file',accept:'.d64,.D64',hidden:true}),b=button(t('choose'),()=>f.click());
+ const send=x=>x&&work(b,t('preparing_disk'),async()=>{if(x.size>400000)throw{error:'size'};await api('disk',await x.arrayBuffer(),true);await advance()});f.onchange=()=>{send(f.files[0]);f.value=''};
+ const z=h('div',{id:'drop'},h('p',{},t('drop')),b,f);z.ondragover=e=>{e.preventDefault();z.className='over'};z.ondragleave=()=>z.className='';z.ondrop=e=>{e.preventDefault();z.className='';send(e.dataTransfer.files[0])};
+ controls.replaceChildren(steps(2),h('h1',{},t('h2')),h('p',{},t('h2p')),z)}
+function step3(){mode=mode||S.settings.mode||'';const choice=(m,a,b)=>h('button',{type:'button',cls:'choice','aria-pressed':String(mode===m),onclick:()=>{mode=m;step3()}},t(a),h('small',{},t(b)));let rest=[];
+ if(mode==='emulator'){const b=button(S.vice===false?t('havevice'):t('done'),()=>work(b,'…',async()=>{await api('mode',{mode});await advance()}));
+  rest=S.vice===false?[h('div',{cls:'notice'},h('p',{},t('novice')+' '+t('novice_'+S.system))),h('div',{cls:'row'},h('a',{cls:'button',href:'https://vice-emu.sourceforge.io/#download',target:'_blank',rel:'noopener'},t('getvice')),b)]:[h('div',{cls:'row'},b)]}
+ if(mode==='c64'){const ip=h('input',{id:'ip',placeholder:'192.168.1.64',value:S.settings.c64||'',inputmode:'decimal',autocomplete:'off'}),b=button(t('done'),()=>work(b,'…',async()=>{if(!ip.value.trim())throw{error:'ip'};await api('mode',{mode,c64:ip.value});await advance()}));
+  rest=[h('h2',{},t('k_t')),h('p',{},t('k_p')),h('ol',{cls:'todo'},h('li',{},t('k1'),h('p',{},h('a',{cls:'button',href:'/api/c64-disk?k='+key,download:''},t('k1b'))),h('p',{cls:'note'},t('k1c'))),
+   h('li',{},t('k2'),h('dl',{},[['ACIA (6551) Mapping','DE00/NMI'],['Do RING sequence (incoming)','Disabled'],['Listening Port','3000']].flatMap(([a,b])=>[h('dt',{},a),h('dd',{},b)]))),h('li',{},h('label',{for:'ip'},t('k3')),ip)),h('div',{cls:'row'},b)]}
+ controls.replaceChildren(steps(3),h('h1',{},t('h3')),h('div',{cls:'choices'},choice('emulator','here','herep'),choice('c64','c64','c64p')),...rest)}
+function game(){const j=S.game,s=j.state,c=S.settings.mode==='c64',v={n:S.name,ip:S.settings.c64};let q=[];
+ const bad=j.ai_error&&j.alive?h('div',{cls:'notice bad',role:'alert'},h('p',{},t('aibad')),h('details',{},h('summary',{},t('details')),h('pre',{},j.ai_error))):null;
+ if(!j.alive){const broken=s==='error'||s==='busy',name=!c&&!S.house?h('input',{id:'name',maxlength:20,autocomplete:'given-name'}):null;
+  const b=button(t('play'),()=>work(b,t('play'),async()=>{if(name&&!name.value.trim())return name.focus();await api('play',{name:name?name.value:''});signature='';await poll()}),'primary big');
+  if(name)name.onkeydown=e=>{if(e.key==='Enter')b.click()};
+  q=[h('h1',{},broken?t('e_'+s):S.name?t('house',v):t('house0')),h('p',{},broken?t('e_'+s+'p'):name?t('empty'):t('housep')),j.detail?h('details',{},h('summary',{},t('details')),h('pre',{},j.detail)):null,name?[h('label',{for:'name'},t('yourname')),name]:null,h('div',{cls:'row'},b,S.name&&!broken?button(t('read'),()=>go('diary'),''):null)]}
+ else{const k=c&&s==='preparing'?'calling':s==='ready'?'ready':s,p=k==='connected'?(c?'e_connectedc':'e_connectedp'):'e_'+k+'p';
+  q=[h('h1',{},t('e_'+k,v)),h('p',{},t(p,v)),k==='connected'?h('p',{cls:'note'},t('tips')):null,bad,c&&s!=='diary'?h('div',{cls:'row'},button(t('finish'),()=>api('stop',{}),'')):null]}
+ controls.replaceChildren(...q.flat(2).filter(Boolean))}
+async function diary(){const m=await api('memories');if(view!=='diary')return;const day=d=>{const[a,b,c]=d.split('-').map(Number);return new Intl.DateTimeFormat(L,{dateStyle:'full'}).format(new Date(a,b-1,c))};
+ sheet.replaceChildren(h('h1',{},m.name?t('d_t',{n:m.name}):t('n_diary')),m.diary.length?h('div',{},m.diary.map(d=>h('article',{},h('time',{datetime:d.day},day(d.day)),h('h2',{},d.title),d.text.split('\n').filter(x=>x.trim()).map(x=>h('p',{},x))))):h('p',{},t('d_0')))}
+async function chat(){const m=await api('memories');if(view!=='chat')return;
+ const newest=S.settings.order!=='oldest',g=[];
+ // newest first sorts by turns: your sentence stays above its answer
+ for(const x of m.chat)x[0]==='user'||!g.length?g.push([x]):g[g.length-1].push(x);
+ const order=(k,on)=>h('button',{type:'button',cls:'chip','aria-pressed':String(on),onclick:async()=>{if(on)return;await api('settings',{order:k});S.settings.order=k;await chat();sheet.querySelector('.order [aria-pressed=true]').focus()}},t('c_'+k));
+ sheet.replaceChildren(h('h1',{},t('c_t')),m.chat.length>1?h('div',{cls:'order'},order('newest',newest),order('oldest',!newest)):h('p',{}),...(m.chat.length?(newest?g.reverse():g).flat().map(([q,x])=>/^\[(letter|call)\] /.test(x)?h('article',{},h('h3',{},t(x.slice(1,x.indexOf(']')))),x.slice(x.indexOf(']')+2).split(' / ').map(p=>h('p',{},p))):h('div',{cls:'said'+(q==='user'?' me':'')},x)):[h('p',{},t('c_0'))]))}
+function settings(){const a=S.settings,n=a.news||'',lang=h('select',{id:'language'},h('option',{value:'es'},'Español'),h('option',{value:'en'},'English')),news=h('select',{id:'news'},[['','s_bbc'],['none','s_none'],['rss','s_rss']].map(([v,k])=>h('option',{value:v},t(k)))),rss=h('input',{id:'rss',type:'url',placeholder:'https://','aria-label':t('s_rss')}),ok=h('p',{role:'status'});
+ lang.value=L;news.value=n===''||n==='none'?n:'rss';rss.value=news.value==='rss'?n:'';const show=()=>rss.hidden=news.value!=='rss';news.onchange=show;show();
+ const b=button(t('save'),async()=>{sheet.querySelector('.bad')?.remove();ok.textContent='';try{await api('settings',{language:lang.value,news:news.value==='rss'?rss.value||'?':news.value});S=await api('state');L=lang.value;language();settings();sheet.querySelector('[role=status]').textContent=t('saved')}catch(e){fail(e,sheet)}});
+ const jump=n=>()=>{step=n;mode='';signature='';view='play';paint()},alive=S.game.alive;
+ const ic=button(t('icon'),async()=>{sheet.querySelector('.bad')?.remove();try{await api('icon',{});ok.textContent=t('icon_ok')}catch(e){fail(e,sheet)}},'');
+ sheet.replaceChildren(h('h1',{},t('s_t')),h('label',{for:'language'},t('s_language')),lang,h('p',{cls:'note'},t('s_languagep')),h('label',{for:'news'},t('s_news')),news,h('p',{},rss),h('div',{cls:'row'},b),ok,h('div',{cls:'row'},ic,[['s_ai',1],['s_disk',2],['s_where',3]].map(([k,n])=>{const x=button(t(k),jump(n),'');x.disabled=alive;return x})))}
+function language(){document.documentElement.lang=L;$('#menu').replaceChildren(...['play','diary','chat','settings'].map(v=>h('button',{type:'button','aria-current':v===view?'page':null,onclick:()=>go(v)},t('n_'+v))))}
+function go(v){view=v;step=S?missing():0;signature='';paint()}
+function paint(){language();$('#menu').hidden=missing()>0;$('#home').hidden=view!=='play';sheet.hidden=view==='play';
+ const s=S.game.state;$('#house').setAttribute('class',S.game.alive&&['ready','connected','diary'].includes(s)?'awake':S.game.alive?'waiting':'');
+ if(view==='play')[game,step1,step2,step3][step]();else({diary,chat,settings})[view]()}
+async function poll(){if(suspended)return;try{S=await api('state')}catch(e){suspended=true;$('#home').hidden=false;sheet.hidden=true;return fail(e,controls)}
+ const f=JSON.stringify([view,step,S.game,S.name,S.house,view==='settings'?0:S.stamp]);if(f===signature)return;const before=signature;signature=f;
+ // no repaint while a step, a name or some settings are half filled in
+ if(before&&(step||view==='settings'))return;paint()}
+(async()=>{try{S=await api('state');if(S.settings.language)L=S.settings.language;else await api('settings',{language:L});step=missing();paint();signature=JSON.stringify([view,step,S.game,S.name,S.house,S.stamp])}catch(e){fail(e,controls);if(e.error==='key'||e.error==='closed')return}setInterval(poll,1500)})();
+}</script></body></html>

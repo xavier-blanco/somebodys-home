@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+# original disks and everything derived from them: never commit these
+*.D64
+*.d64
+*.vsf
+original/
+build/
+c64-disk/
+# the player's own house and settings
+save/
+settings.json
+# VICE leaves this behind when the bridge isn't up yet
+127.0.0.1*
