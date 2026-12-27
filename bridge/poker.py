@@ -48,8 +48,9 @@ def patches(lang):
     "what changes in the Poker file on the disk: texts, keyboard reader (asleep until the bridge arrives) and F7 = get up, also in the middle of a hand"
     sy=symbols()
     return texts(lang)+[(sy['sit'],code('sit','end2')),(0x8004,sy['sit'].to_bytes(2,'little'))]+[(a,b'\n') for a in(0x8bdb,0x8bdf,0x8be3,0x8bef,0x8bf3)]
+BREAK=dict(es=dict(drink='Un momento, que me muero de sed. Bebo algo y seguimos.',eat='Un momento, que me muero de hambre. Como algo y seguimos.'),en=dict(drink='Hold on, I\'m parched. I\'ll have a drink and we\'ll go on.',eat='Hold on, I\'m starving. I\'ll have a bite and we\'ll go on.'))
 class Table:
-    def __init__(s,house,wrap): s.c=house;s.wrap=wrap;s.ready=False;s.hands=0;s.v=None;s.talk=None;s.ending=None
+    def __init__(s,house,wrap): s.c=house;s.wrap=wrap;s.ready=False;s.hands=0;s.v=None;s.talk=None;s.ending=None;s.away=False
     async def put(s,where,data):
         "in small chunks: the game stops while each one arrives"
         for i in range(0,len(data),16): s.c.put(where+i,data[i:i+16])
@@ -89,6 +90,12 @@ class Table:
                 if s.c.table_out: continue
                 try: v=await s.look()
                 except asyncio.TimeoutError: continue          # the player is typing
+                try: doing=(await s.c.read(0x8f02))[0]
+                except asyncio.TimeoutError: continue
+                away=doing in(0x1d,0x4a,0x3c,0x2b,0x20)           # as in 1985: thirst or hunger pause the game, and then they come back to the table
+                if away and not s.away: s.say(BREAK.get(s.i,BREAK['en'])['drink' if doing==0x1d else 'eat'])
+                s.away=away
+                if away: continue
                 if v['msg'] in(0xc,0xd,0xf,0x17) and v['pot'] and v['msg']!=before: continue      # the pot is still being paid out
                 if v['msg']!=before:
                     e=s.event(v,before);before=v['msg']

@@ -22,6 +22,8 @@ def inject(v,poker=None):
     v.poke(0x458d,[0x20,sy['accepts']&255,sy['accepts']>>8,0xb0,0x4e]);v.poke(0x45c9,[sy['paint']&255,sy['paint']>>8]);v.poke(0x5c00+3*40+37,[0x61,0x61])
     t={l.split()[0]:int(l.split('$')[1],16) for l in open(R+'compiled/keyboard.sym') if '= $' in l}
     v.poke(0x689,open(R+'compiled/keyboard.bin','rb').read());v.poke(0x8e4,[0x20,t['poll']&255,t['poll']>>8]);v.poke(0xa12,[0xea]*3);[v.poke(0x756+i,[0x21]) for i in(24,32,40,48,63)]
+    v.poke(0x4573,bytes.fromhex('add6070d2e500dc30ad062a530ea'))
+    d=next(int(l.split('$')[1],16) for l in open(R+'compiled/ai.sym') if l.split()[0]=='dictate');v.poke(0x516c,[0x20,d&255,d>>8])
     v.poke(0xc001,[0,0xcc])
     if poker:
         import sys;sys.path.insert(0,R+'bridge');from poker import patches

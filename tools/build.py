@@ -38,6 +38,7 @@ def book(d,files,language='en'):
     put('PET1',0x5bef-0x340,chunk(0x5bef,lin['end1']));put('P1',0x2378,chunk(0x7f78,lin['end2']))
     put('P1',3*40+37,[0x61,0x61])                                                   # the corner of the sky allows white
     put('PET1',0x424d,[0x20,lin['accepts']&255,lin['accepts']>>8,0xb0,0x4e]);put('PET1',0x4289,[lin['paint']&255,lin['paint']>>8])
+    put('PET1',0x4573-0x340,bytes.fromhex('add6070d2e500dc30ad062a530ea'))                   # keys wait while a character is being erased: in 1985 a letter typed right then was lost
     kb=symbols('keyboard');put('PET1',0x689-0x340,open(R+'compiled/keyboard.bin','rb').read())    # the keyboard, by interrupt
     put('PET1',0x8e4-0x340,[0x20,kb['poll']&255,kb['poll']>>8]);put('PET1',0xa12-0x340,[0xea]*3)
     for i in UNUSED: put('PET1',0x756-0x340+i,[0x21])

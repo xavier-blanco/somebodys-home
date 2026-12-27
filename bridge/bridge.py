@@ -18,8 +18,8 @@ COLORS=dict(black=0,white=1,red=2,turquoise=3,purple=4,green=5,blue=6,yellow=7,o
 DOING={0x05:'watching TV',0x07:'seeing to the fireplace',0x09:'putting a record on',0x13:'tidying the house',0x14:'at the computer',0x15:'on your way to the piano',
  0x4f:'playing the piano',0x16:'writing a letter',0x1c:'brushing your teeth',0x1d:'drinking water',0x22:'feeding the dog',0x35:'dancing',0x4a:'eating',0x20:'eating',0x2b:'making something to eat',0x3c:'making something to eat',
  0x06:'in the armchair by the fireplace',0x17:'looking for something in the filing cabinet',0x18:'reading in the armchair',0x19:'on the phone with someone',0x1b:'exercising',0x5c:'looking in the wardrobe',
- 0x60:'going out',0x61:'coming back from outside',0x66:'in the shower',0x69:'getting clothes from the chest of drawers',0x5d:'changing clothes inside the wardrobe',0x5e:'changing clothes inside the wardrobe',0x5f:'freshly changed into other clothes',0x76:'putting a record on',0x1e:'on your way to bed',0x7e:'wanting to play a game'}
-ALREADY={'shower':(0x66,),'play_piano':(0x4f,0x15),'read':(0x18,),'sit_by_the_fire':(6,),'watch_tv':(5,),'exercise':(0x1b,),'phone_someone':(0x19,),'dance':(0x35,),'eat':(0x20,0x2b,0x3c)}     # if already at it, don't start again
+ 0x60:'going out',0x61:'coming back from outside',0x66:'in the shower',0x69:'getting clothes from the chest of drawers',0x5d:'changing clothes inside the wardrobe',0x5e:'changing clothes inside the wardrobe',0x5f:'freshly changed into other clothes',0x76:'putting a record on',0x78:'putting a record on',0x79:'taking the record off',0x50:'in the bathroom',0x53:'in the bathroom',0x6f:'at the washbasin',0x70:'at the washbasin',0x71:'at the washbasin',**dict.fromkeys(range(0x62,0x66),'coming back from outside'),0x1e:'on your way to bed',0x7e:'wanting to play a game'}
+ALREADY={'shower':(0x66,),'play_piano':(0x4f,0x15),'read':(0x18,),'sit_by_the_fire':(6,),'watch_tv':(5,),'exercise':(0x1b,),'phone_someone':(0x19,),'dance':(0x35,),'brush_teeth':(0x1c,0x6f,0x71),'eat':(0x20,0x2b,0x3c)}     # if already at it, don't start again
 CHARACTER=[['grumpy but tender','enthusiastic and a bit over the top','ironic and calm','shy, the kind who gradually opens up','vain and likeable','absent-minded and dreamy','nosy and affectionate'],
  ['synthesizers','mystery novels','cooking','astronomy','crosswords','old films','the journeys you have never made'],
  ['counting the pixels on the wall','blaming the dog for everything','talking about the weather even though you have no windows onto the street','thanking the joystick','distrusting computer mice','giving names to the furniture']]
@@ -141,7 +141,7 @@ class House:
         s.m.setdefault('memories',[]);s.m.setdefault('chat',[]);s.m.setdefault('day',{});s.m.setdefault('diary',{});s.headlines=[]
         s.m.setdefault('character','you are {}; you are passionate about {}; you have a habit of {}.'.format(*(random.choice(l) for l in CHARACTER)))
         s.out=bytearray();s.until=0;s.said='';s.queue=asyncio.Queue();s.who=None;s.e=None;s.seen=0;s.reading=False
-        s.last=time.monotonic();s.alone=0;s.busy=False;s.connected=False;s.letter=None;s.writing=None;s.last_char=0;s.started=False;s.pending=0;s.write_n=False;s.reads=[];s.dancing=s.phone_call=s.dressing=None;s.hung_up=-1e9
+        s.last=time.monotonic();s.alone=0;s.busy=False;s.connected=False;s.letter=None;s.writing=None;s.last_char=0;s.started=False;s.pending=0;s.write_n=False;s.reads=[];s.talking=s.postponed=False;s.dancing=s.phone_call=s.dressing=None;s.hung_up=-1e9
         s.table_out=bytearray();s.at_table=False;s.poker=s.game=None                    # table_out: what is sent while they play (poker.py)
         s.m.setdefault('friend',list(random.choice(FRIENDS)));s.m.setdefault('calls',[]);s.inside=s.leaving=False;s.visit=None      # the player, inside the house (visit.py)
     def store(s):
@@ -163,6 +163,8 @@ class House:
         if action=='phone_someone': s.phone_call=asyncio.create_task(s.phone(True))
         if action!='none' and s.dressing: s.dressing.cancel();s.dressing=None
         if action=='change_clothes': s.dressing=asyncio.create_task(s.dress(COLORS.get(shirt),COLORS.get(trousers)))
+        if s.postponed and action=='none': action='write_letter';does=bytes([1,ACTIONS[action]])      # they got up from the typewriter to answer
+        s.postponed=False;s.talking=True
         later=action in GAME or action=='write_letter'      # they take up the text strip: the character has to finish talking first
         if action=='write_letter': s.prepare_letter()
         if not later: s.out+=does
@@ -253,6 +255,10 @@ class House:
         now=time.monotonic()
         if s.letter and now-s.last_char>8 and s.started: s.letter=None;s.started=False      # leftovers of an interrupted one
         s.last=s.last_char=now
+        if not s.started and (s.busy or not s.queue.empty() or s.talking and s.out):      # the player said something on the way to the typewriter: answer first, write afterwards
+            if s.talking and s.out and not s.busy and s.queue.empty(): s.out+=bytes([1,ACTIONS['write_letter']])
+            else: s.postponed=True
+            return 255
         if s.letter is None: s.prepare_letter();return 0
         b=s.letter.pop(0);s.started=b!=4
         if b==4: s.letter=None;return 255
@@ -404,6 +410,7 @@ class House:
                     for d,x in RAFFLE.items(): s.put(d,x)
                     if s.m.get('table'): s.fixing=asyncio.create_task(visit.restore(s))
                 elif c in(5,7):
+                    if not s.out: s.talking=False
                     b=s.byte(c==7 or c==5 and s.at_table and s.pending>0);wr.write(bytes([b]))
                     if s.reading and s.pending==0:
                         s.reading=False;await wr.drain();x=await asyncio.wait_for(rd.readexactly(32),8)

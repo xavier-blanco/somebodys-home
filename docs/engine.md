@@ -35,6 +35,8 @@ With a window open, VICE hangs if `warp off` is sent through the remote monitor.
 - Spanish characters go into the font on disk (`PET3`), and the letter hook (`$516c` → `dictate`) into `PET1`.
 - Moving-in notices show while `$0423` ≠ 0, and another one afterwards. The asterisks run from RETURN until the bridge sends byte 5.
 - Spontaneous menus (games `$7e`, programs `$7f`) come from the activity lottery at `$3afc` and `$3ab6`. While connected they are replaced, and the AI suggests games by talking. The games menu ignores `$e6ca`; it is closed with `jmp $91b8`. The menu key must be answered **only once**: a second one cancels loading.
+- `$0ac3` = 1 while a character is being erased. The original editor (`$4573`) stored a letter typed right then but did not advance, so the next one overwrote it: now every key waits in `$30` until it is 0. A key that does not fit in the 120 is dropped (`length`), or it would hold back the RETURN.
+- The letter does not begin while a phrase is half typed. If the player says something on the way to the typewriter, the bridge ends the letter before it starts (255), answers, and sends them back to write it.
 - The original keyboard routine ran once per loop, 1 to 6 frames while drawing letters, and lost keystrokes. `poll` replaces it at `$0689`, runs in the interrupt (`$08e4`) and keeps one spare key; `$0a12` is blanked out.
 
 ## The bridge reads and writes C64 memory
@@ -62,6 +64,8 @@ These looked free and are not: `$afd4` (`PET2` text), `$5fe8`, `$45fb`.
 They need VICE and your disk in `original/LCP0.D64`, and run without an AI unless told otherwise.
 1. `tests/make_boot_snapshot.py` and `tests/make_home_snapshot.py` create `build/home.vsf`, which the others use. Copy your disk to `build/test.d64` first.
 2. `full_boot.py`: real start from the new disk. `window.py`: the launcher, with a window. `reconnect.py`: the bridge drops and comes back. `ultimate.py`: a simulated real C64. `letter.py`, `phone_call.py`, `poker_table.py`, `easy_care.py` and `visit.py`: one feature each. `poker_table.py` also needs `build/poker.vsf`, a snapshot already at the table before the first hand.
+
+3. `ai_player.py SEED SECONDS`: an automatic player that types nonsense, interrupts, plays, cuts the AI off, all at high speed, while it checks that the main loop, the stack, the added code, the link and every phrase survive. Run several seeds at once: a couple of minutes each is about two hours of game time. (With the bridge gone for more than a minute, VICE itself can lose the ability to call back; `play.py` restarts a crashed bridge at once.)
 
 Snapshots carry the disk they were made with. Loading one made without SwiftLink disconnects it: enable `Acia1Enable` again.
 

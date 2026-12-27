@@ -63,8 +63,7 @@ _yes    sec
 ; --- moving-in notices ---
 notice  ldx msg
         beq _none
-        lda $0200       ; one character each time the queue is empty
-        cmp $0201
+        jsr queued       ; one character each time the queue is empty
         bne _end
         inc msg
         lda texts-1,x
@@ -94,13 +93,11 @@ _put    sta msg
 ; --- asterisks that come and go while thinking ---
 dots    lda $07d6       ; no strip while playing
         bne _end
-        lda $0200
-        cmp $0201
+        jsr queued
         bne _end
         lda $0ac4
         bne _end
-        lda end
-        cmp seen
+        jsr typing
         bne _leave      ; the player is already typing something else: they stay there
         lda thinking
         beq _remove
@@ -133,7 +130,7 @@ _end    rts
 scene   ldy $8f02
         cpy #$16
         beq _letter
-        lda #0
+_over   lda #0
         sta cut
         sta mailbox
         ldx $502e       ; once the letter is finished or cut short, one can be written again right away
@@ -163,19 +160,21 @@ _own    lda $8d         ; with AI it is not their own idea (random draw): the me
         jmp $91b8       ; does not respond to interruptions: end of the activity, on to another
 _letter lda $8d
         cmp #$1c        ; typing: any key interrupts it
-        bne _no
-        lda $30
+        bcc _no
+        bne _over
+        lda $502e       ; no letter typed yet (or already interrupted): the key belongs to a phrase
+        beq _no
+        lda $30         ; left there: with $502e at 0 it will be the first letter of the player's phrase
         cmp #$0d
         beq +
         cmp #$20
         bcc _no
-+       lda #0
-        sta $30
-        inc cut
++       inc cut
         lda #$34        ; stands up and waves
 send_to sta $c00e       ; as if the parser had understood it...
         lda #0
         sta $c00f
+        sta $502e
         sta action
         lda #$0c        ; ...and in the mood to obey
         sta $c020
@@ -220,8 +219,7 @@ init
 
 phrase  lda sending
         bne _no
-        lda end
-        cmp seen
+        jsr typing
         beq _no
         tax
         dex
@@ -231,16 +229,14 @@ phrase  lda sending
         lda line,x
         cmp #$0d
         bne _no
+        jsr length
+        tax
         lda seen
         sta pos
         lda end
         sta upto
         sta seen        ; the original parser will no longer see it
-        ldx pos         ; RETURN alone: nothing to send
-        inx
-        txa
-        and #$7f
-        cmp upto
+        dex             ; RETURN alone: nothing to send
         beq _no
         jsr inmenu
         bcs _no         ; it was meant for the games menu
@@ -371,7 +367,9 @@ _free   lda acia+1
         sta acia
         dec sending
         rts
-_ask    lda $8f02
+_ask    jsr typing      ; the player is halfway through a phrase: no text, and no letter begun
+        bne _noask
+        lda $8f02
         cmp #$16
         bne +
         lda $8d
@@ -399,11 +397,7 @@ _noask  rts
         ora $07d6
 +       tax
         bne _noask
-        lda end
-        cmp seen        ; or is typing
-        bne _noask
-        lda $0200
-        cmp $0201       ; or there is text left to paint
+        jsr queued       ; or there is text left to paint
         bne _noask
         lda pause
         beq +
@@ -475,6 +469,15 @@ length  lda end
         sbc seen
         and #$7f
         cmp #120        ; the circular buffer holds 128 (same as "limit" in lines.asm)
+        bcc +
+        ldx #0          ; dropped, or the key that does not fit would hold back the RETURN after it
+        stx $30
++       rts
+queued  lda $0200       ; Z=0: characters left to paint
+        cmp $0201
+        rts
+typing  lda end         ; Z=0: a phrase half typed
+        cmp seen
         rts
 ; draws digit X in the corner of the sky, starting at Y
 digit   lda digitl,x

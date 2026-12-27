@@ -54,7 +54,11 @@ def main():
         if br.poll() is not None: ev('busy');raise SystemExit('The bridge does not start. Is another game already open?')
         # no monitors: with a window, VICE hangs if warp is switched off from outside
         p=subprocess.Popen([V,'-default',*CHIP,'-8',house,*sys.argv[1:],'-autostart',snap],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        ev('ready');print('Ready: click on the game and type to your character. When you finish, close VICE.',flush=True);p.wait()
+        ev('ready');print('Ready: click on the game and type to your character. When you finish, close VICE.',flush=True);restarts=0
+        while p.poll() is None:
+            if br.poll() is not None and restarts<5: restarts+=1;print('The bridge stopped; starting it again.',flush=True);br=subprocess.Popen(bridge_cmd('--port',PORT))      # soon: VICE gives up on the line after a dozen failed calls
+            try: p.wait(2)
+            except subprocess.TimeoutExpired: pass
     except KeyboardInterrupt: pass
     finally:
         br.terminate()
