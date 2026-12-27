@@ -15,4 +15,6 @@ This is a mod for *Little Computer People* (Commodore 64, 1985): the character t
 6. When it says `READY`, explain how to play: open the icon, press "Play" on the page, wait for "You can talk now", click the game window, type and press RETURN.
    In c64 mode, also pass on the modem settings it prints.
 
+If you are Claude Code, offer (do not do it unasked) to connect yourself to the game, so the person can send messages to the character from any chat: `claude mcp add --scope user somebodys-home -- python3 "FOLDER/bridge/mcp.py"`.
+
 Do not change anything in `src/`, `compiled/`, `tools/`, `app/` or `bridge/` to install it. If it fails, show the message as it is and see "If something goes wrong" in `README.md`.

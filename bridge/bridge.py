@@ -3,7 +3,7 @@
    bridge.py [--brain claude|codex|gemini|ollama|lmstudio|echo] [--model name] [--call IP[:3000]] [--port 6464] [--listen 127.0.0.1] [--save folder] [--initiative minutes (0 = never)]
              [--language es|en] [--news URL of an RSS feed, or "none"] [--easy-care] [--diary: writes the pending diary entries and exits]"""
 import argparse,asyncio,json,os,random,sys,time,unicodedata
-import ai,diary,news,poker,visit
+import ai,diary,door,news,poker,visit
 from datetime import datetime
 
 ACTIONS={'fireplace':0x07,'play_record':0x09,'tidy_up':0x13,'use_computer':0x14,'play_piano':0x15,
@@ -104,7 +104,7 @@ SCHEMA={"type":"object","properties":{"text":{"type":"string"},"action":{"type":
 
 async def echo(system,chat):
     "no AI, for tests"
-    t=chat[-1][1].split('\n[Game data')[0]; await asyncio.sleep(float(os.environ.get('ECHO_DELAY','.3')))
+    t=chat[-1][1].split('\n[Game data')[0].split('] ',1)[-1]; await asyncio.sleep(float(os.environ.get('ECHO_DELAY','.3')))
     a='none' if t.startswith('(') else 'leave_game' if 'leave' in t else 'let_in' if 'come in' in t else 'say_goodbye' if 'bye' in t else next((a for a in ACTIONS if a.replace('_',' ') in t.lower()),0) or next((a for k,a in {'piano':'play_piano','poker':'play_poker','stop music':'stop_music','record':'play_record','letter':'write_letter'}.items() if k in t.lower()),'none')
     return dict(text=f'Did you say "{t}"? How exciting, tomorrow is another day!',action=a,mood='better' if 'handsome' in t else 'same',memory='',shirt='green' if 'green' in t else 'same',trousers='red' if 'green' in t else 'same',hair='yellow')
 LETTER="""
@@ -266,7 +266,7 @@ class House:
     def system(s,name=None,player=None):
         if not name: name,player=s.who or ('Billy','friend')
         u=max(s.m['diary'],default=None)
-        return SYSTEM.format(language=LANGUAGE[s.a.language],name=name,player=player,diary=f"({diary.date_text(u)}) {s.m['diary'][u]['text'][:600]}" if u else 'nothing yet',news=' | '.join(s.headlines) or 'you have not seen any today',character=s.m['character'],state=describe(s.e) if s.e else 'normal',date=datetime.now().strftime('%d %B %Y %H:%M'),memories='; '.join(s.m['memories'][-60:]) or 'nothing yet')+visit.rules(s,player)
+        return SYSTEM.format(language=LANGUAGE[s.a.language],name=name,player=player,diary=f"({diary.date_text(u)}) {s.m['diary'][u]['text'][:600]}" if u else 'nothing yet',news=' | '.join(s.headlines) or 'you have not seen any today',character=s.m['character'],state=describe(s.e) if s.e else 'normal',date=datetime.now().strftime('%d %B %Y %H:%M'),memories='; '.join(s.m['memories'][-60:]) or 'nothing yet')+door.RULE.format(player=player)+visit.rules(s,player)
     def note(s,*lines):
         "what happens today, for the diary"
         d=s.m['day'].setdefault(diary.today(),{'events':[],'told':[]});d['events']=(d['events']+[f'{datetime.now():%H:%M} {l}' for l in lines])[-160:]
@@ -332,8 +332,10 @@ class House:
     async def think(s):
         while 1:
             t=await s.queue.get();s.busy=True
-            try: await s.answer(t)
+            f=getattr(t,'answer',None)      # brought by another program (door.py)
+            try: r=await s.answer(t)
             finally: s.busy=False;s.last=time.monotonic()
+            if f and not f.done(): f.set_result(dict(name=s.who[0],says=r['text'],goes_to=r['action'].replace('_',' ') if r['action']!='none' else None,state=describe(s.e)) if r else dict(error='the character did not manage to answer; try again'))
     def with_now(s,t):
         'the chat, with what the character is doing attached to the line: otherwise they believe what they said before ("off to the shower")'
         return s.m['chat'][-20:]+[['user',f"{t}\n[Game data, not written by the player: right now you are {'in your armchair, with your guest in front of you' if s.inside else s.poker.situation() if s.at_table and s.poker else doing(s.e)}. Whatever you were going to do before, if it is not that, is already done or dropped.]"]]
@@ -365,6 +367,7 @@ class House:
         if not own and diary.today() not in s.m.setdefault('days',[]): s.m['days']=(s.m['days']+[diary.today()])[-30:]
         s.store();s.say(r['text'],r['action'],r['mood'],r.get('shirt'),r.get('trousers'))
         if enters: s.visit=asyncio.create_task(visit.enter(s,COLORS.get(r.get('hair'),9),COLORS.get(r.get('shirt'),3)))
+        return r
     async def watch(s):
         "the character speaks first: when something gets worse, or after a while of silence; keeps quiet if nobody has answered three in a row"
         complaints=set();wait=s.a.initiative*60*random.uniform(.7,1.3)
@@ -448,6 +451,7 @@ async def main():
     p.add_argument('--initiative',type=float,default=6);p.add_argument('--language',choices=LANGUAGE,default='en');p.add_argument('--news');p.add_argument('--easy-care',action='store_true',help='the character never runs out of food or falls ill');p.add_argument('--diary',action='store_true');p.add_argument('--save',default=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','save'));a=p.parse_args();a.news=a.news or news.SOURCES[a.language]
     c=House(a)
     if a.diary: return await c.write_diary(True)
+    await door.Door(c).open()
     tasks=[asyncio.create_task(c.keep_current()),asyncio.create_task(c.think()),asyncio.create_task(c.watch()),asyncio.create_task(c.care())]
     if a.call: print(f'Bridge ready ({ai.NAMES.get(a.brain,a.brain)}): calling the C64 at {a.call}...',flush=True);return await asyncio.gather(c.dial(a.call),*tasks)
     async with await asyncio.start_server(c.serve,a.listen,a.port) as s:

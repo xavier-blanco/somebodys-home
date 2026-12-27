@@ -37,6 +37,7 @@ No need for these exact words: normal sentences work. You can't ask them to slee
 - Ask for a letter about something you talked about days ago.
 - Ask what cards they are holding in the middle of a poker hand.
 - Ask what the inside of a computer is like, or what they think of the dog.
+- Connect Claude Code (see the README) and send them messages from your work: `tell Ian I'll be late`. See what they think of having a messenger.
 - Say nothing for a few minutes and see what they come up with.
 - Play a week, then read the diary from the beginning.
 

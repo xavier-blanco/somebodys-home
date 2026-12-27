@@ -1,7 +1,7 @@
 # ai_player.py SEED SECONDS [save]: a tireless player. Lives with the character in a fast emulator (simulated AI), types all sorts of things at the worst
 # moments, and checks after every step that nothing broke. The same seed plays the same script. Prints one line per problem; exit code 1 if there are any.
 import os,sys;sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),'..',d) for d in('tools','bridge')]
-import collections,random,re,subprocess,tempfile
+import collections,random,re,subprocess,tempfile,threading
 from lcp import *
 from build import build
 from play import free_port
@@ -119,7 +119,11 @@ def restart():
     while lines().count('Bridge ready')==old and time.time()-t<8: time.sleep(.05)
     linked[:]=[time.time()]*2
     seen[0]=sum(1 for x in lines().splitlines() if re.match(r'[\w ]{1,24}> ',x) and x.split('> ',1)[1][:1] not in '([' and not re.search(r'\[\w+, mood ',x))
-MOVES=[(26,'chat',lambda:type_in(rnd.choice(CHAT),erase=rnd.random()<.2)),(24,'obey',lambda:obey(rnd.choice(list(DOES)))),(8,'interrupt',lambda:(type_in(rnd.choice(list(ACTIONS)).replace('_',' ')),v.run(rnd.random()),type_in(rnd.choice(CHAT)))),
+def messenger():
+    "another AI knocks at the same time (bridge/mcp.py); its messages must not disturb what is being typed"
+    os.environ['SAVE']=T;import mcp;mcp.SAVE=T;n,a=rnd.choice([('house_status',{}),('tell_character',dict(message=rnd.choice(['play the piano','hello','put a record on','leave']))),('look_after',dict(what=rnd.choice(['food','water','record','ring_phone'])))])
+    threading.Thread(target=lambda:mcp.handle(dict(method='tools/call',params=dict(name=n,arguments=a))),daemon=True).start()
+MOVES=[(8,'messenger',messenger),(26,'chat',lambda:type_in(rnd.choice(CHAT),erase=rnd.random()<.2)),(24,'obey',lambda:obey(rnd.choice(list(DOES)))),(8,'interrupt',lambda:(type_in(rnd.choice(list(ACTIONS)).replace('_',' ')),v.run(rnd.random()),type_in(rnd.choice(CHAT)))),
  (5,'half a phrase',lambda:(type_in(rnd.choice(CHAT)[:20],enter=False),v.run(rnd.random()*3),key('\r'))),(5,'repeat',lambda:type_in('?')),(5,'just return',lambda:key('\r')),(8,'care',lambda:key(rnd.choice([6,23,4,18,2,16,3,1]))),
  (12,'silence',lambda:v.run(rnd.random()*6)),(2,'bridge restart',restart),(3,'phone rings',lambda:playing() or v.poke(0xe6c3,[0xff])),(2,'needs',lambda:playing() or (v.poke(0x416,[rnd.randrange(4)]),v.poke(0x419,[rnd.randrange(4)]))),
  (2,'time of day',lambda:playing() or v.poke(0x421,[rnd.choice([3,9,14,22,23])])),(6,'game keys',lambda:[key(rnd.choice([0x31,0x32,0x33,0x20])) for _ in range(3)] if menu() else playing() and [f(rnd.choice([1,3,5,5,1,7])) or v.run(.5) for _ in range(6)])]

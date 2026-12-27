@@ -47,8 +47,24 @@ And give it time. They say that once they really trust you, **something wonderfu
 
 The full list, with the original 1985 commands and keys: **[GUIDE.md](GUIDE.md)**.
 
+## Let your own AI visit them
+Your little person can also get visitors from outside the C64. Connect the game to Claude Code once:
+
+```
+claude mcp add --scope user somebodys-home -- python3 "/full/path/to/somebodys-home/bridge/mcp.py"
+```
+
+Then, with the game open, say things like these in any new Claude Code chat:
+
+- `tell Ian to play the piano`
+- `how is Ian? If he needs anything, take it to him`
+- `when you finish this job, let Ian know and ask him to put a record on`
+- `what did he write in his diary yesterday?` (works with the game closed too)
+
+They still have a will of their own: your AI passes the message, and they decide. Other assistants that support local MCP servers (the Claude desktop app, Codex, Gemini CLI) should work with the same command, `python3 …/bridge/mcp.py`, but have not been tried yet. A chat on a website can't reach your computer, so it won't work from there.
+
 ## Privacy
-The page is only visible from your computer. What you say goes to the AI you choose and nowhere else. The mod downloads public BBC headlines every three hours so your little person can comment on them; you can turn that off in *Settings*. Your house, memories and diary live in `save/`.
+The page is only visible from your computer. What you say goes to the AI you choose and nowhere else. The mod downloads public BBC headlines every three hours so your little person can comment on them; you can turn that off in *Settings*. Your house, memories and diary live in `save/`. If you connect your own AI assistant, it can read the diary and the conversations when you ask it about them.
 
 ## If something goes wrong
 - The page says what is happening, with the full message under "Details".

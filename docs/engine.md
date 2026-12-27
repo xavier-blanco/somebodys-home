@@ -5,6 +5,7 @@
 ## Pieces
 - `src/ai.asm`: extension of the game's `.WORD` file at `$cc00`; the protocol is described in its header. `src/lines.asm`: long sentences, countdown and the "AI" sign. `src/keyboard.asm`: interrupt-driven keyboard. `src/table.asm`: talking at the poker table. `src/visit.asm`: see the end of this file. All are already assembled in `compiled/` and are rebuilt when `64tass` is available.
 - `bridge/bridge.py`: personality, memory, actions and protocol. `ai.py`: the AIs. `poker.py`, `visit.py`, `diary.py`, `news.py`: one feature each.
+- `bridge/door.py`, `bridge/mcp.py`: visits from other AIs. The bridge opens a port on 127.0.0.1 and leaves its number and a random key in `save/door.json`, readable only by the user; `mcp.py` is a small MCP server (standard input/output, no dependencies) that knocks there. A message joins the same queue as what is typed, marked `[Message brought by …]`.
 - `app/`: the page (`app.py` serves `index.html` on 127.0.0.1 only) and the desktop icon.
 - `tools/build.py` creates the patched disk from the one in `original/`; `install.py` sets everything up; `play.py` starts the game and the bridge, and reports to the page with `@event` lines; `disasm.py` disassembles memory dumps.
 - `save/` holds the house disk and `memory.json`; `settings.json` holds the settings. Neither is versioned. Disk updates leave a copy in `save/backups/`.
@@ -65,7 +66,7 @@ They need VICE and your disk in `original/LCP0.D64`, and run without an AI unles
 1. `tests/make_boot_snapshot.py` and `tests/make_home_snapshot.py` create `build/home.vsf`, which the others use. Copy your disk to `build/test.d64` first.
 2. `full_boot.py`: real start from the new disk. `window.py`: the launcher, with a window. `reconnect.py`: the bridge drops and comes back. `ultimate.py`: a simulated real C64. `letter.py`, `phone_call.py`, `poker_table.py`, `easy_care.py` and `visit.py`: one feature each. `poker_table.py` also needs `build/poker.vsf`, a snapshot already at the table before the first hand.
 
-3. `ai_player.py SEED SECONDS`: an automatic player that types nonsense, interrupts, plays, cuts the AI off, all at high speed, while it checks that the main loop, the stack, the added code, the link and every phrase survive. Run several seeds at once: a couple of minutes each is about two hours of game time. (With the bridge gone for more than a minute, VICE itself can lose the ability to call back; `play.py` restarts a crashed bridge at once.)
+3. `messenger.py`: another AI's visits. `ai_player.py SEED SECONDS`: an automatic player that types nonsense, interrupts, plays, cuts the AI off and sends messengers, all at high speed, while it checks that the main loop, the stack, the added code, the link and every phrase survive. Run several seeds at once: a couple of minutes each is about two hours of game time. (With the bridge gone for more than a minute, VICE itself can lose the ability to call back; `play.py` restarts a crashed bridge at once.)
 
 Snapshots carry the disk they were made with. Loading one made without SwiftLink disconnects it: enable `Acia1Enable` again.
 
