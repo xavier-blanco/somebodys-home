@@ -2,6 +2,9 @@
 import os,plistlib,shutil,subprocess,sys
 HERE=os.path.dirname(os.path.abspath(__file__));NAME="Somebody's Home"
 ALERT='''display alert "Somebody's Home" message "The program folder has moved. Open it from its folder and create the icon again.\\n\\nLa carpeta del programa ya no está donde estaba. Ábrelo desde su carpeta y crea el icono otra vez."'''
+def exists():
+    h=os.path.expanduser('~');n={'nt':NAME+'.lnk'}.get(os.name,NAME+'.app' if sys.platform=='darwin' else 'somebodys-home.desktop')
+    return any(os.path.exists(os.path.join(d,n)) for d in(os.path.join(h,'Desktop'),os.path.join(h,'OneDrive','Desktop'),os.path.dirname(HERE)))
 def create():
     app=os.path.join(HERE,'app.py');e=os.path.join(os.path.expanduser('~'),'Desktop')
     if os.name=='nt':

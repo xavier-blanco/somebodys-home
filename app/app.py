@@ -55,8 +55,9 @@ game=Game();building=threading.Lock()
 
 def state(q):
     from vm import find_vice
+    from icon import exists
     a=load(SETTINGS,{});m=load(SAVE+'memory.json',{})
-    return dict(settings=a,disk=os.path.exists(DISK),vice=bool(find_vice()) if a.get('mode')!='c64' else None,system={'darwin':'mac','win32':'windows'}.get(sys.platform,'linux'),
+    return dict(settings=a,offer_icon=not a.get('icon') and not exists(),disk=os.path.exists(DISK),vice=bool(find_vice()) if a.get('mode')!='c64' else None,system={'darwin':'mac','win32':'windows'}.get(sys.platform,'linux'),
         house=os.path.exists(SAVE+'house.d64'),name=m.get('name',''),game=dict(state=game.state,alive=game.alive(),ai_error=game.ai_error,detail='\n'.join(game.lines[-12:]) if game.state=='error' else ''),
         stamp=os.path.getmtime(SAVE+'memory.json') if m else 0)
 def ais(q):
@@ -97,6 +98,7 @@ def c64_disk():
 def set_settings(q):
     if q.get('language') in('es','en'): configure(language=q['language'])      # the C64 disk carries the poker buttons in the language it was made with; if that changes, the bridge corrects them
     if q.get('order') in('newest','oldest'): configure(order=q['order'])
+    if q.get('icon')=='no': configure(icon='no')      # don't offer it again
     if q.get('care') in('classic','easy'): configure(care=q['care'])
     if 'news' in q:
         n=(q['news'] or '').strip()
@@ -113,8 +115,9 @@ def memories(q):
     return dict(name=m.get('name',''),player=m.get('player',''),diary=[dict(day=d,**m['diary'][d]) for d in sorted(m.get('diary',{}),reverse=True)],chat=[x for x in m.get('chat',[]) if not(x[0]=='user' and x[1].startswith('('))])
 def icon(q):
     import icon
-    try: return dict(path=icon.create())
+    try: p=icon.create()
     except Exception as e: raise Failure('icon',e)
+    configure(icon='made');return dict(path=p)
 GET=dict(state=state,ais=ais,memories=memories);POST=dict(ai=set_ai,mode=set_mode,settings=set_settings,play=play,stop=stop,icon=icon)
 
 class Page(BaseHTTPRequestHandler):

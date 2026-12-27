@@ -70,7 +70,7 @@ const T={es:{
  novice:'Falta VICE, el emulador gratuito de Commodore 64. Instálalo y vuelve aquí.',novice_mac:'En Mac, copia su carpeta en Aplicaciones.',novice_windows:'En Windows, descomprímelo en tu carpeta de usuario.',novice_linux:'En Linux, instala el paquete «vice» y sus ROM.',getvice:'Descargar VICE',havevice:'Ya lo tengo',
  k_t:'Prepara tu Commodore 64',k_p:'Solo hay que hacerlo una vez. El ordenador y el C64 tienen que estar en la misma red.',k1:'Descarga el disco y cópialo en una memoria USB.',k1b:'Descargar el disco',k1c:'Al cargarlo, permite que se pueda escribir en él: ahí se guarda la vida del personaje.',
  k2:'En el menú del C64, busca los ajustes del módem y deja estos valores:',k3:'Escribe la dirección IP que sale en el menú del C64:',done:'Listo',
- icon:'Poner un icono en el escritorio',icon_ok:'Hecho. La próxima vez, abre «Somebody’s Home» desde el escritorio.',
+ icon:'Poner un icono en el escritorio',icon_q:'¿Quieres un icono en el escritorio para abrirlo la próxima vez?',icon_no:'No, gracias',icon_ok:'Hecho. La próxima vez, abre «Somebody’s Home» desde el escritorio.',
  house:'{n} está en casa',house0:'La casa está lista',housep:'Cuando quieras, entra a charlar.',empty:'Todavía no vive nadie. La primera vez tarda alrededor de un minuto, mientras se muda.',yourname:'¿Cómo te llamas?',play:'Jugar',
  e_preparing:'Abriendo la casa…',e_preparingp:'Tarda unos segundos. El juego se abrirá solo.',e_moving:'Se está mudando…',e_movingp:'Es solo la primera vez: alrededor de un minuto.',
  e_ready:'El juego está abierto',e_readyp:'Conectando con tu IA…',e_connected:'Ya podéis hablar',e_connectedp:'Haz clic en la ventana del juego, escribe una frase y pulsa RETURN. Para terminar, cierra esa ventana.',e_connectedc:'Escribe en el C64 una frase y pulsa RETURN. Deja este ordenador encendido mientras juegas.',
@@ -94,7 +94,7 @@ en:{
  novice:'You need VICE, the free Commodore 64 emulator. Install it and come back here.',novice_mac:'On a Mac, copy its folder into Applications.',novice_windows:'On Windows, unzip it into your user folder.',novice_linux:'On Linux, install the “vice” package and its ROMs.',getvice:'Download VICE',havevice:'I have it now',
  k_t:'Set up your Commodore 64',k_p:'You only do this once. The computer and the C64 must be on the same network.',k1:'Download the disk and copy it to a USB stick.',k1b:'Download the disk',k1c:'When you load it, allow writing to it: that’s where the character’s life is saved.',
  k2:'In the C64 menu, find the modem settings and set these values:',k3:'Type the IP address shown in the C64 menu:',done:'Done',
- icon:'Put an icon on the desktop',icon_ok:'Done. Next time, open “Somebody’s Home” from your desktop.',
+ icon:'Put an icon on the desktop',icon_q:'Would you like an icon on your desktop to open it next time?',icon_no:'No, thanks',icon_ok:'Done. Next time, open “Somebody’s Home” from your desktop.',
  house:'{n} is home',house0:'The house is ready',housep:'Drop in for a chat whenever you like.',empty:'Nobody lives here yet. The first time takes about a minute, while they move in.',yourname:'What’s your name?',play:'Play',
  e_preparing:'Opening the house…',e_preparingp:'This takes a few seconds. The game will open by itself.',e_moving:'Moving in…',e_movingp:'Only the first time: about a minute.',
  e_ready:'The game is open',e_readyp:'Connecting to your AI…',e_connected:'You can talk now',e_connectedp:'Click the game window, type a sentence and press RETURN. To finish, close that window.',e_connectedc:'Type a sentence on the C64 and press RETURN. Leave this computer on while you play.',
@@ -140,12 +140,15 @@ function step3(){mode=mode||S.settings.mode||'';const choice=(m,a,b)=>h('button'
   rest=[h('h2',{},t('k_t')),h('p',{},t('k_p')),h('ol',{cls:'todo'},h('li',{},t('k1'),h('p',{},h('a',{cls:'button',href:'/api/c64-disk?k='+key,download:''},t('k1b'))),h('p',{cls:'note'},t('k1c'))),
    h('li',{},t('k2'),h('dl',{},[['ACIA (6551) Mapping','DE00/NMI'],['Do RING sequence (incoming)','Disabled'],['Listening Port','3000']].flatMap(([a,b])=>[h('dt',{},a),h('dd',{},b)]))),h('li',{},h('label',{for:'ip'},t('k3')),ip)),h('div',{cls:'row'},b)]}
  controls.replaceChildren(steps(3),h('h1',{},t('h3')),h('div',{cls:'choices'},choice('emulator','here','herep'),choice('c64','c64','c64p')),...rest)}
+function offer(){if(!S.offer_icon)return null;const box=h('div',{cls:'notice'},h('p',{},t('icon_q')),h('div',{cls:'row'},
+  button(t('icon'),async()=>{box.querySelector('.bad')?.remove();try{await api('icon',{});S.offer_icon=false;box.replaceChildren(h('p',{role:'status'},t('icon_ok')))}catch(e){fail(e,box)}},''),
+  button(t('icon_no'),async()=>{try{await api('settings',{icon:'no'});S.offer_icon=false;box.remove()}catch(e){fail(e,box)}},'')));return box}
 function game(){const j=S.game,s=j.state,c=S.settings.mode==='c64',v={n:S.name,ip:S.settings.c64};let q=[];
  const bad=j.ai_error&&j.alive?h('div',{cls:'notice bad',role:'alert'},h('p',{},t('aibad')),h('details',{},h('summary',{},t('details')),h('pre',{},j.ai_error))):null;
  if(!j.alive){const broken=s==='error'||s==='busy',name=!c&&!S.house?h('input',{id:'name',maxlength:20,autocomplete:'given-name'}):null;
   const b=button(t('play'),()=>work(b,t('play'),async()=>{if(name&&!name.value.trim())return name.focus();await api('play',{name:name?name.value:''});signature='';await poll()}),'primary big');
   if(name)name.onkeydown=e=>{if(e.key==='Enter')b.click()};
-  q=[h('h1',{},broken?t('e_'+s):S.name?t('house',v):t('house0')),h('p',{},broken?t('e_'+s+'p'):name?t('empty'):t('housep')),j.detail?h('details',{},h('summary',{},t('details')),h('pre',{},j.detail)):null,name?[h('label',{for:'name'},t('yourname')),name]:null,h('div',{cls:'row'},b,S.name&&!broken?button(t('read'),()=>go('diary'),''):null)]}
+  q=[h('h1',{},broken?t('e_'+s):S.name?t('house',v):t('house0')),h('p',{},broken?t('e_'+s+'p'):name?t('empty'):t('housep')),j.detail?h('details',{},h('summary',{},t('details')),h('pre',{},j.detail)):null,name?[h('label',{for:'name'},t('yourname')),name]:null,h('div',{cls:'row'},b,S.name&&!broken?button(t('read'),()=>go('diary'),''):null),broken?null:offer()]}
  else{const k=c&&s==='preparing'?'calling':s==='ready'?'ready':s,p=k==='connected'?(c?'e_connectedc':'e_connectedp'):'e_'+k+'p';
   q=[h('h1',{},t('e_'+k,v)),h('p',{},t(p,v)),k==='connected'?h('p',{cls:'note'},t('tips')):null,bad,c&&s!=='diary'?h('div',{cls:'row'},button(t('finish'),()=>api('stop',{}),'')):null]}
  controls.replaceChildren(...q.flat(2).filter(Boolean))}

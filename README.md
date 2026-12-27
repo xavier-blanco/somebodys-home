@@ -20,7 +20,7 @@ They answer in whatever language you type, remember what you tell them, get hung
 
 ## Getting started
 [Download the project](https://github.com/xavier-blanco/somebodys-home/archive/refs/heads/main.zip) to a permanent folder and open **"Somebody's Home"** (`.command` on Mac, `.bat` on Windows; on Linux, `python3 app/app.py`).
-A page opens in your browser, in English or Spanish, and guides you through three steps. *Settings* can put an icon on your desktop.
+A page opens in your browser, in English or Spanish, and guides you through three steps. At the end it offers to put an icon on your desktop; you can also do that later in *Settings*.
 
 On a Mac you may see a warning the first time: System Settings → Privacy & Security → "Open Anyway". On Windows: "More info" → "Run anyway".
 
