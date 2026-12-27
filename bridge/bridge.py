@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bridge between the C64 (Little Computer People) and an AI.
    bridge.py [--brain claude|codex|gemini|ollama|lmstudio|echo] [--model name] [--call IP[:3000]] [--port 6464] [--listen 127.0.0.1] [--save folder] [--initiative minutes (0 = never)]
-             [--language es|en] [--news URL of an RSS feed, or "none"] [--diary: writes the pending diary entries and exits]"""
+             [--language es|en] [--news URL of an RSS feed, or "none"] [--easy-care] [--diary: writes the pending diary entries and exits]"""
 import argparse,asyncio,json,os,random,sys,time,unicodedata
 import ai,diary,news,poker,visit
 from datetime import datetime
@@ -28,6 +28,7 @@ CAPS=dict(zip('ÁÉÍÓÚÜÑ','AEIOUUN'))
 WIDTH={**{c:5 for c in map(chr,range(32,127))},**dict(zip(' !"#$%&\'()*+,-./:;=',(3,2,5,5,6,7,7,3,3,3,8,6,3,4,3,4,2,3,4))),
  **{c:6 for c in 'ABCDEFGHJKNOPQRSTUVY?z4'},**{c:4 for c in 'Ifrst1'},**{c:8 for c in 'MWmw'},**{c:7 for c in 'XZ'},'i':2,'l':2,'j':3,'>':3,'@':6,']':2}
 LINE_WIDTH=290
+CARE_SECONDS=float(os.environ.get('CARE_SECONDS',15))
 
 def ev(*a):
     "notices for the page (app/app.py)"
@@ -368,13 +369,27 @@ class House:
             if not await s.look(): continue
             if s.e['activity']==ON_THE_PHONE and s.who and not s.busy and s.queue.empty() and time.monotonic()-s.last>20 and time.monotonic()-s.hung_up>s.a.initiative*200:
                 s.phone_call=asyncio.create_task(s.phone(False));continue       # the phone rang or they called on their own: they can be heard, at most every 20 minutes
-            bad={k for k in('hunger','thirst') if s.e[k]>=2}|({'sick'} if s.e['sick'] else set());worse=bad-complaints;complaints=bad
+            bad=set() if s.a.easy_care else {k for k in('hunger','thirst') if s.e[k]>=2}|({'sick'} if s.e['sick'] else set());worse=bad-complaints;complaints=bad
             silent=time.monotonic()-s.last
             if s.busy or not s.queue.empty() or silent<min(45,wait): continue
             if worse or silent>wait:
                 s.alone+=1;wait=s.a.initiative*60*random.uniform(.7,1.3)
                 if not worse and visit.trust(s.m) and 'visit' not in s.m: s.m['visit']={};s.store();s.queue.put_nowait(ALONE.format(reason=visit.INVITATION));continue
                 s.queue.put_nowait(ALONE.format(reason='Something about your state worries you.' if worse else random.choice(['You are bored.','Something has occurred to you.','You have remembered something they told you.','You have a question for this person.','You feel like playing something with this person: suggest poker, card war or anagrams, without starting yet.',*["One of today's headlines has caught your eye: comment on it."]*(2 if s.headlines else 0)])))
+    async def care(s):
+        "easy care: groceries and water arrive before they run out (the game's own deliveries) and hunger and thirst stop short of making the character ill"
+        while s.a.easy_care:
+            await asyncio.sleep(CARE_SECONDS)
+            if not s.connected or s.busy or s.out or s.at_table or s.inside or s.leaving or s.visit and not s.visit.done(): continue
+            if not await s.look() or s.at_table: continue
+            try: n=await s.read(0x407)
+            except asyncio.TimeoutError: continue
+            for level,left,whole in((0x419,0x41b,0x41a),(0x416,0x418,0x417)):      # at 3 they fall ill: hold them at 2, still hungry enough to go and eat
+                if n[level-0x407]>2: s.put(level,2)
+                if n[level-0x407]>=2: s.put(left,n[whole-0x407])
+            if n[0x40d-0x407]: s.put(0x40d,0);s.put(0xd026,10)                    # well again, and no longer green
+            if s.e['food']<5 and s.e['activity']!=0x2c: s.put(0xe6c4,255)          # what CTRL+F does: someone delivers it to the door
+            elif s.e['water']<5: s.put(0x30,0x17)                                  # CTRL+W, one measure at a time
     def reset(s):
         s.out.clear();s.table_out.clear();s.pending=0;s.write_n=s.reading=False;s.reads.clear()
         if s.at_table: s.sit(False)
@@ -423,10 +438,10 @@ class House:
 async def main():
     p=argparse.ArgumentParser();p.add_argument('--brain',choices=[*ai.AIS,'echo'],default='claude');p.add_argument('--model');p.add_argument('--call',help='IP of the C64 Ultimate: calls it instead of waiting')
     p.add_argument('--port',type=int,default=6464);p.add_argument('--listen',default='127.0.0.1')
-    p.add_argument('--initiative',type=float,default=6);p.add_argument('--language',choices=LANGUAGE,default='en');p.add_argument('--news');p.add_argument('--diary',action='store_true');p.add_argument('--save',default=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','save'));a=p.parse_args();a.news=a.news or news.SOURCES[a.language]
+    p.add_argument('--initiative',type=float,default=6);p.add_argument('--language',choices=LANGUAGE,default='en');p.add_argument('--news');p.add_argument('--easy-care',action='store_true',help='the character never runs out of food or falls ill');p.add_argument('--diary',action='store_true');p.add_argument('--save',default=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','save'));a=p.parse_args();a.news=a.news or news.SOURCES[a.language]
     c=House(a)
     if a.diary: return await c.write_diary(True)
-    tasks=[asyncio.create_task(c.keep_current()),asyncio.create_task(c.think()),asyncio.create_task(c.watch())]
+    tasks=[asyncio.create_task(c.keep_current()),asyncio.create_task(c.think()),asyncio.create_task(c.watch()),asyncio.create_task(c.care())]
     if a.call: print(f'Bridge ready ({ai.NAMES.get(a.brain,a.brain)}): calling the C64 at {a.call}...',flush=True);return await asyncio.gather(c.dial(a.call),*tasks)
     async with await asyncio.start_server(c.serve,a.listen,a.port) as s:
         print(f'Bridge ready at {a.listen}:{a.port} ({a.brain})',flush=True);await asyncio.gather(s.serve_forever(),*tasks)

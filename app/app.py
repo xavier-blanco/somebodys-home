@@ -97,6 +97,7 @@ def c64_disk():
 def set_settings(q):
     if q.get('language') in('es','en'): configure(language=q['language'])      # the C64 disk carries the poker buttons in the language it was made with; if that changes, the bridge corrects them
     if q.get('order') in('newest','oldest'): configure(order=q['order'])
+    if q.get('care') in('classic','easy'): configure(care=q['care'])
     if 'news' in q:
         n=(q['news'] or '').strip()
         if n not in('','none') and not re.match(r'https?://',n): raise Failure('news')

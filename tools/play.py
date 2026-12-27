@@ -22,7 +22,7 @@ def bridge_cmd(*more):
         sys.path.insert(0,R+'bridge');import ai
         c=next(iter(ai.detect()),None)
         if not c: raise SystemExit('I cannot find any AI on this computer (Claude Code, Codex, Gemini CLI, Ollama or LM Studio).')
-    return [sys.executable,'-u',R+'bridge/bridge.py','--brain',c,'--save',SAVE,*(['--model',SETTINGS['model']] if SETTINGS.get('model') else []),*(['--language',SETTINGS['language']] if SETTINGS.get('language') else []),*(['--news',SETTINGS['news']] if SETTINGS.get('news') else []),*more]
+    return [sys.executable,'-u',R+'bridge/bridge.py','--brain',c,'--save',SAVE,*(['--model',SETTINGS['model']] if SETTINGS.get('model') else []),*(['--language',SETTINGS['language']] if SETTINGS.get('language') else []),*(['--news',SETTINGS['news']] if SETTINGS.get('news') else []),*(['--easy-care'] if SETTINGS.get('care')=='easy' else []),*more]
 def table_language():
     from poker import guess_language
     try: chat=json.load(open(os.path.join(SAVE,'memory.json'),encoding='utf-8')).get('chat',[])

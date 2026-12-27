@@ -23,11 +23,23 @@ On a Mac you may see a warning the first time: System Settings → Privacy & Sec
 Or tell Claude Code or Codex: `install this for me: https://github.com/xavier-blanco/somebodys-home`
 
 ## Playing
-Press **Play**. When it says "You can talk now", type a sentence and press RETURN. What to say and how to look after your little person: **[GUIDE.md](GUIDE.md)**.
+Press **Play**. When it says "You can talk now", type a sentence and press RETURN.
 
 - **On the computer:** the first time takes about a minute, while they move in. To finish, close the game window.
 - **On a real C64:** the computer calls the C64 and must stay on. Loading takes about 2 minutes and moving in about 8.
 - "AI" in the sky means you're connected; without it, it's the 1985 game. A countdown appears there when you have 60 letters or fewer left.
+
+### Things to try
+- **Chat about anything**: `hi, who are you?`, `how do I boil an egg?`, `what do you know about me?`
+- **Ask for things**: `light the fire`, `play the piano`, `put on something green`, `write me a letter`, `fancy some poker?`
+- **Talk about today**: `what happened today?` They see the headlines on TV and have opinions.
+- **Eavesdrop**: `call your mother`, and read what they say about you.
+- **Snoop**: read their diary on the page after each game.
+- **Look after them** as in 1985: CTRL+F brings food, CTRL+W water, CTRL+D food for the dog (CTRL is the Tab key in VICE). If you only want the company, choose *Easy* care in *Settings* and they will never fall ill.
+
+And give it time. They say that once they really trust you, **something wonderful** may happen.
+
+The full list, with the original 1985 commands and keys: **[GUIDE.md](GUIDE.md)**.
 
 ## Privacy
 The page is only visible from your computer. What you say goes to the AI you choose and nowhere else. The mod downloads public BBC headlines every three hours so your little person can comment on them; you can turn that off in *Settings*. Your house, memories and diary live in `save/`.

@@ -23,6 +23,8 @@ With a window open, VICE hangs if `warp off` is sent through the remote monitor.
 - Player's name `$04a4`, character's name `$04bc`.
 - Needs: thirst `$0416` and hunger `$0419` (0-3; at 3 they fall ill), illness `$040d` (0-4), mood `$0407` (0 happy, 1 normal, 2 sad), toilet `$041c`, pyjamas `$0410`, hour `$0421`, minutes/5 `$0422`, food `$3ef6` (max. 15), water `$3551` (max. 11).
 - `$39a7` and above: chooses the next activity (thirst -> `$1d`, hunger -> `$4a`, toilet -> `$04`, ill -> `$1e/$1f`).
+- Deliveries: `$e6c4`=`$ff` food (what CTRL+F does), `$e6c1`=`$ff` dog food. CTRL+W adds one measure of water. Illness stops at 4 and nobody dies. No hunger counter was found for the dog.
+- Easy care (`--easy-care`, `"care": "easy"`): the bridge triggers those deliveries when stocks run low, holds hunger and thirst at 2 (`$041b`/`$0418` count down to the next level, from `$041a`/`$0417`) and clears illness (`$040d`, skin colour `$d026`).
 - An action left in `$c00e` with `$c020`=`$0c` is obeyed at once (the loop sets `$e6ca`=1, which cuts the current activity).
 - Letters: activity `$16`, step `$1c` = typing; `$516c jsr $5584` asks for the next letter (negative = end). `$502e` ≠ 0 blocks the keyboard.
 - Games: activity `$7e`, step `$17` waits for a key 1-3 in `$30`; `$07d6` = `$79` while playing. `$3545` ≠ 0: music on.
@@ -59,7 +61,7 @@ These looked free and are not: `$afd4` (`PET2` text), `$5fe8`, `$45fb`.
 ## Tests
 They need VICE and your disk in `original/LCP0.D64`, and run without an AI unless told otherwise.
 1. `tests/make_boot_snapshot.py` and `tests/make_home_snapshot.py` create `build/home.vsf`, which the others use. Copy your disk to `build/test.d64` first.
-2. `full_boot.py`: real start from the new disk. `window.py`: the launcher, with a window. `reconnect.py`: the bridge drops and comes back. `ultimate.py`: a simulated real C64. `letter.py`, `phone_call.py`, `poker_table.py` and `visit.py`: one feature each. `poker_table.py` also needs `build/poker.vsf`, a snapshot already at the table before the first hand.
+2. `full_boot.py`: real start from the new disk. `window.py`: the launcher, with a window. `reconnect.py`: the bridge drops and comes back. `ultimate.py`: a simulated real C64. `letter.py`, `phone_call.py`, `poker_table.py`, `easy_care.py` and `visit.py`: one feature each. `poker_table.py` also needs `build/poker.vsf`, a snapshot already at the table before the first hand.
 
 Snapshots carry the disk they were made with. Loading one made without SwiftLink disconnects it: enable `Acia1Enable` again.
 
