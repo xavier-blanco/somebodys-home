@@ -41,10 +41,10 @@ def book(d,files,language='en'):
     put('PET1',0x4573-0x340,bytes.fromhex('add6070d2e500dc30ad062a530ea'))                   # keys wait while a character is being erased: in 1985 a letter typed right then was lost
     kb=symbols('keyboard');put('PET1',0x689-0x340,open(R+'compiled/keyboard.bin','rb').read())    # the keyboard, by interrupt
     put('PET1',0x8e4-0x340,[0x20,kb['poll']&255,kb['poll']>>8]);put('PET1',0xa12-0x340,[0xea]*3)
-    for i in UNUSED: put('PET1',0x756-0x340+i,[0x21])
+    for i,c in KEYCODES.items(): put('PET1',0x756-0x340+i,[c])
     for a,x in poker.patches(language): put('Poker',a-0x8000,x)                         # poker texts and chat
     for c,g in GLYPHS.values(): put('PET3',0x1000+(ord(c)-32)*8,bytes.fromhex(g))
-UNUSED=[24,32,40,48,63]     # keys $5c
+KEYCODES={24:0,32:0,40:0,48:0,63:0x21}     # keys $5c. F7, F1, F3 and F5 type nothing (0) but must reach $32: poker reads them there. $21: ignored key
 FINGERPRINTS={('WORD',0):('4c4cc0','4c00cc'),('AB',0xbc):('990f5e','eaeaea'),('PET1',0x424d):('ae5600','20'),('PET1',0x4e2c):('208455','20')}
 def read(d,chain,pos,n): return bytes(d[off(*chain[(pos+2+i)//254])+2+(pos+2+i)%254] for i in range(n))
 def check(d,files):

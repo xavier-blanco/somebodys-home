@@ -38,7 +38,7 @@ With a window open, VICE hangs if `warp off` is sent through the remote monitor.
 - Spontaneous menus (games `$7e`, programs `$7f`) come from the activity lottery at `$3afc` and `$3ab6`. While connected they are replaced, and the AI suggests games by talking. The games menu ignores `$e6ca`; it is closed with `jmp $91b8`. The menu key must be answered **only once**: a second one cancels loading.
 - `$0ac3` = 1 while a character is being erased. The original editor (`$4573`) stored a letter typed right then but did not advance, so the next one overwrote it: now every key waits in `$30` until it is 0. A key that does not fit in the 120 is dropped (`length`), or it would hold back the RETURN.
 - The letter does not begin while a phrase is half typed. If the player says something on the way to the typewriter, the bridge ends the letter before it starts (255), answers, and sends them back to write it.
-- The original keyboard routine ran once per loop, 1 to 6 frames while drawing letters, and lost keystrokes. `poll` replaces it at `$0689`, runs in the interrupt (`$08e4`) and keeps one spare key; `$0a12` is blanked out.
+- The original keyboard routine ran once per loop, 1 to 6 frames while drawing letters, and lost keystrokes. `poll` replaces it at `$0689`, runs in the interrupt (`$08e4`) and keeps one spare key; `$0a12` is blanked out. The function keys type nothing, but their matrix position has to reach `$32`, where the games read them (`$35b` returns it in X).
 
 ## The bridge reads and writes C64 memory
 - Commands `$02` (read 32 bytes) and `$03` (write a block). In VICE one byte arrives per frame and the game stops meanwhile, so blocks are short. They do not work while the player is typing.

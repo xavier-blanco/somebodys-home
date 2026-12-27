@@ -129,7 +129,7 @@ def f(n):
     k=v.bp(0x8043)
     try: v.go(6)
     except TimeoutError: v.cmd(0x85);v.delbp(k);return
-    v.delbp(k);v.poke(0x32,[{1:0x20,3:0x28,5:0x30,7:0x18}[n]]);v.poke(0x8ec6,[0xff])
+    v.delbp(k);press(v,FKEY[n],.03)
 try:
     v.undump(R+'build/home.vsf');v.resource('Acia1Enable',1);inject(v);v.poke(0x334,bytes(12));v.poke(0x2cc,bytes(2));v.poke(0x2d3,bytes(8));v.poke(0xc00c,v.mem(0x222,0x222));code={a:v.mem(a,b) for a,b in STATIC};known=set();errors=[0];linked=[time.time(),0]
     if not wait(lambda:m(A['link']),15): problem('never connected')

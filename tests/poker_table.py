@@ -6,11 +6,10 @@ from build import build
 n=int(sys.argv[1]);mode=sys.argv[2];lang=(sys.argv+['en'])[3];P=6680+n;t0=time.time();d=tempfile.mkdtemp()+'/c.d64';build(out=d,language=lang)
 br=subprocess.Popen([sys.executable,'-u',R+'bridge/bridge.py','--brain',os.environ.get('BRAIN','echo'),'--language',lang,'--port',str(P),'--save',tempfile.mkdtemp(),'--initiative','0','--news','none'],stdout=open(R+f'build/table{n}.txt','w'),stderr=subprocess.STDOUT);time.sleep(.7)
 v=VM(['+warp','-drive8truedrive','-8',d,'-acia1','-acia1base','0xde00','-acia1irq','1','-acia1mode','1','-myaciadev','0','-rsdev1',f'127.0.0.1:{P}','-rsdev1baud','38400'],P+20)
-F={1:0x20,3:0x28,5:0x30,7:0x18}
 z=lambda a:v.mem(a,a)[0]
 def say(t):
     for c in t: k=v.bp(0x8043);v.go(10);v.delbp(k);v.poke(0x30,[ord(c)]);v.run(.07)
-def f(k): c=v.bp(0x8043);v.go(10);v.delbp(c);v.poke(0x32,[F[k]]);v.poke(0x8ec6,[0xff]);v.run(.1)
+def f(k): press(v,FKEY[k]);v.run(.1)
 def snap(x): v.shot(R+f'build/table{n}{x}.png')
 def wait(q,s=14):
     t=time.time()
