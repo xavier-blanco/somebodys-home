@@ -4,6 +4,10 @@
 
 They answer in whatever language you type, remember what you tell them, get hungry, write letters, keep a diary, gossip about you on the phone and may bluff at poker.
 
+![A real conversation: the character answers, then goes and lights the fire](docs/images/demo.gif)
+
+*A real, unscripted conversation, sped up 1.5×.*
+
 **The game is not included.** The mod patches a copy of your own disk; the original is never changed.
 
 > **Early release.** Tested on one Mac, with the VICE emulator and Claude Code. Windows, Linux, the other AIs and real C64 hardware are supported in the code but have not been tried for real. Reports are welcome.
@@ -30,6 +34,8 @@ Press **Play**. When it says "You can talk now", type a sentence and press RETUR
 - "AI" in the sky means you're connected; without it, it's the 1985 game. A countdown appears there when you have 60 letters or fewer left.
 
 ### Things to try
+![Talking over a hand of poker](docs/images/poker.png)
+
 - **Chat about anything**: `hi, who are you?`, `how do I boil an egg?`, `what do you know about me?`
 - **Ask for things**: `light the fire`, `play the piano`, `put on something green`, `write me a letter`, `fancy some poker?`
 - **Talk about today**: `what happened today?` They see the headlines on TV and have opinions.
@@ -53,6 +59,6 @@ The page is only visible from your computer. What you say goes to the AI you cho
 How it works, the memory map and the tests: **[docs/engine.md](docs/engine.md)**.
 
 ## Legal
-This is a fan project, not affiliated with, authorised or endorsed by Activision or the game's authors. *Little Computer People* and other names belong to their respective owners and are used only to say what the mod works with. No game disk, program or artwork is distributed here.
+This is a fan project, not affiliated with, authorised or endorsed by Activision or the game's authors. *Little Computer People* and other names belong to their respective owners and are used only to say what the mod works with. No game disk or program is distributed here; the pictures above are screenshots of the mod running.
 
 The mod's own code is released under the [MIT License](LICENSE), © 2026 Xavier Blanco. The license does not cover the original game.
